@@ -1,0 +1,2 @@
+# After AdSense approval, replace this file with the exact publisher record supplied by Google.
+# Example format only: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
