@@ -1,0 +1,362 @@
+*{box-sizing:border-box} :root{--navy:#172554;--blue:#2563eb;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb}body{margin:0;background:var(--bg);color:#172033;font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1220px)/2));position:sticky;top:0;z-index:5}.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:#172554;font-size:18px;font-weight:750}.brand small{display:block;font-size:9px;letter-spacing:1.6px;color:#94a3b8}.brandmark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#0f172a);color:white;display:grid;place-items:center;font-size:21px}.top-controls{display:flex;gap:8px;align-items:center}.shell{max-width:1220px;margin:auto;padding:30px 22px 60px}.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:10px 0 24px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#2563eb}.intro h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;line-height:1.1;margin:8px 0}.intro p{color:var(--muted);margin:0;max-width:640px}.privacy-pill,.tiny-tag{background:#eaf2ff;color:#1d4ed8;border-radius:20px;padding:8px 13px;font-size:11px;font-weight:700;white-space:nowrap}.workspace{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #0f172a08}.settings{position:sticky;top:88px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.section-head h2,.editor h2{font-size:16px;margin:0;font-weight:750}.saved{font-size:10px;color:#059669}.tiny-tag{font-size:9px;padding:5px 9px}label{display:block;font-size:11px;font-weight:700;color:#475569;margin:13px 0 6px}input,select,textarea{width:100%;border:1px solid #dbe3ef;border-radius:8px;padding:10px 11px;background:#fff;color:#172033;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #3b82f61a}textarea{resize:vertical}.btn{border:0;border-radius:8px;padding:10px 13px;font-weight:700;font-size:12px;cursor:pointer;background:#eaf1ff;color:#1d4ed8}.btn.primary{background:#1d4ed8;color:white;padding:12px 18px}.btn.ghost{background:#f1f5f9;color:#334155}.btn.outline{background:#fff;border:1px solid var(--line);color:#475569}.btn.small{padding:7px 10px}.full{width:100%;margin-top:9px}.import-label{position:relative;overflow:hidden}.import-label input{position:absolute;inset:0;opacity:0;cursor:pointer}.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.template{border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 5px;font-size:10px;color:#475569;cursor:pointer}.template.active{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;font-weight:800}.template:last-child{grid-column:span 2}.color-input{height:38px;padding:4px}.hint{font-size:10px;color:#94a3b8;line-height:1.5;margin-top:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.wide{grid-column:span 2}.divider{height:1px;background:var(--line);margin:20px 0}.items-head,.item-row{display:grid;grid-template-columns:minmax(130px,1fr) 65px 105px 105px 25px;gap:8px;align-items:center}.items-head{font-size:10px;font-weight:800;color:#64748b;padding:8px 0}.item-row{margin-bottom:8px}.item-row input{padding:9px 7px;font-size:12px}.item-row .amount{font-size:12px;text-align:right;font-weight:700}.remove{border:0;background:#fff0f0;color:#dc2626;border-radius:7px;height:30px;cursor:pointer}.totals-input{display:flex;gap:14px;max-width:360px;margin:16px 0}.totals-input>div{flex:1}.signature-tools canvas{width:100%;max-width:520px;height:100px;border:1px dashed #cbd5e1;border-radius:8px;touch-action:none;background:#fff}.text-btn{border:0;background:none;color:#2563eb;font-size:11px;padding:5px 0;cursor:pointer}.preview-wrap{margin-top:25px}.preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.preview-head h2{font-size:22px;margin:3px 0}.invoice{--accent:#2563eb;background:white;max-width:850px;margin:0 auto;border-radius:12px;box-shadow:0 12px 40px #0f172a12;padding:54px 58px;min-height:700px;color:#1e293b}.invoice-header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid var(--accent);padding-bottom:25px}.invoice h1{font-size:32px;letter-spacing:1px;color:var(--accent);margin:0 0 8px}.invoice .logo{max-width:120px;max-height:70px;object-fit:contain;margin-bottom:10px}.invoice .muted{color:#64748b;font-size:11px;white-space:pre-line}.invoice .docmeta{text-align:right}.invoice .docmeta b{display:block;font-size:13px}.invoice .billrow{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:28px 0}.invoice .kicker{font-size:9px;letter-spacing:1.5px;color:#94a3b8;font-weight:800;margin-bottom:8px}.invoice .party{font-size:13px;font-weight:750;white-space:pre-line}.invoice table{width:100%;border-collapse:collapse;margin:8px 0 20px}.invoice th{text-align:left;background:#f1f5f9;color:#475569;font-size:10px;padding:11px 9px}.invoice td{padding:12px 9px;border-bottom:1px solid #e2e8f0;font-size:11px}.invoice td:nth-child(n+2),.invoice th:nth-child(n+2){text-align:right}.invoice .summary{width:270px;margin-left:auto}.invoice .sumrow{display:flex;justify-content:space-between;padding:6px 0;font-size:11px}.invoice .grand{border-top:2px solid var(--accent);margin-top:7px;padding-top:12px;font-size:17px;font-weight:800;color:var(--accent)}.invoice .notes{margin-top:35px;font-size:11px;white-space:pre-line}.invoice .sign{margin-top:28px}.invoice .sign img{max-width:180px;max-height:60px;display:block}.invoice.classic{border:2px solid #334155;border-radius:0}.invoice.classic .invoice-header{border-bottom:4px double #334155}.invoice.classic h1{color:#172033}.invoice.minimal{box-shadow:none;border-top:5px solid var(--accent);border-radius:0}.invoice.minimal th{background:white;border-bottom:1px solid #cbd5e1}.invoice.bold .invoice-header{background:var(--accent);color:white;margin:-54px -58px 0;padding:40px 58px 30px}.invoice.bold h1,.invoice.bold .muted{color:white}.invoice.bold .invoice-header{border:0}.invoice.receipt{max-width:500px;min-height:0;padding:35px;font-family:ui-monospace,monospace}.invoice.receipt .invoice-header{display:block;text-align:center}.invoice.receipt .docmeta{text-align:center;margin-top:15px}.invoice.receipt .billrow{padding:18px 0}.invoice.receipt .summary{width:100%}.ad-slot{height:90px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;margin:20px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#94a3b8;gap:4px}.ad-slot span{font-size:9px;letter-spacing:2px}.ad-slot small{font-size:10px}.seo-content{margin:38px 0;background:#fff;border:1px solid var(--line);border-radius:15px;padding:28px}.seo-content h2{margin-top:0}.seo-content>p{color:#64748b;max-width:850px}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px}.feature-grid>div{background:#f8fafc;border-radius:10px;padding:15px}.feature-grid p{font-size:12px;color:#64748b;margin-bottom:0}footer{display:flex;justify-content:space-between;align-items:center;gap:15px;color:#94a3b8;font-size:11px}footer nav{display:flex;gap:18px}footer a{color:#64748b;text-decoration:none}.footer-brand{font-weight:800;color:#334155}@media(max-width:800px){.workspace{grid-template-columns:1fr}.settings{position:static}.intro{display:block}.privacy-pill{display:inline-block;margin-top:15px}.topbar{padding:0 14px}.brand{font-size:15px}.top-controls{gap:5px}.top-controls .btn{display:none}.shell{padding:20px 12px 40px}.panel{padding:15px}.invoice{padding:28px 20px;min-height:0}.invoice.bold .invoice-header{margin:-28px -20px 0;padding:28px 20px}.items-head,.item-row{grid-template-columns:minmax(90px,1fr) 48px 75px 75px 22px;gap:4px}.items-head{font-size:8px}.item-row input{font-size:10px;padding:8px 4px}.invoice h1{font-size:25px}.feature-grid{grid-template-columns:1fr}footer{flex-direction:column;text-align:center}footer nav{flex-wrap:wrap;justify-content:center}.preview-head{align-items:end}.preview-head h2{font-size:18px}}@media print{body{background:white}.topbar,.intro,.ad-slot,.workspace,.preview-head,.seo-content,footer{display:none!important}.shell{padding:0;max-width:none}.preview-wrap{margin:0}.invoice{box-shadow:none;border-radius:0;margin:0 auto;max-width:none;min-height:0;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.invoice.bold .invoice-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}}
+
+/* SwiftInvoice Pro V4 additions */
+.document-tools{padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:11px;margin:0 0 18px}
+.document-tools label{margin-top:12px}
+.document-tools .full{margin:0 0 7px}
+.history-actions{display:flex;gap:7px;margin-top:7px}
+.history-actions .btn{flex:1}
+.items-scroll{overflow-x:auto;padding-bottom:4px}
+.items-head,.item-row{min-width:680px;grid-template-columns:72px minmax(150px,1fr) 58px 68px 88px 94px 25px;gap:6px}
+.item-row input{min-width:0}
+.item-row .amount{white-space:nowrap}
+.invoice table{table-layout:auto}
+.invoice th,.invoice td{overflow-wrap:anywhere}
+.template-grid .template{min-height:36px}
+.invoice.elegant{font-family:Georgia,"Times New Roman",serif;border:1px solid #d6c6a5}
+.invoice.elegant h1{font-family:Georgia,serif;letter-spacing:2px}
+.invoice.elegant .invoice-header{border-bottom:1px solid #b99b68}
+.invoice.corporate{border-top:7px solid #0f3b66;border-radius:4px}
+.invoice.corporate h1{color:#0f3b66}
+.invoice.emerald{border-top:7px solid #047857}
+.invoice.emerald h1,.invoice.emerald .grand{color:#047857}
+.invoice.rose{border:1px solid #f1c6d0;border-top:7px solid #be5674}
+.invoice.rose h1,.invoice.rose .grand{color:#be5674}
+.invoice.midnight{background:#111827;color:#f8fafc;border-top:7px solid #c6a96b}
+.invoice.midnight h1,.invoice.midnight .grand{color:#e7c77c}
+.invoice.midnight .muted,.invoice.midnight .kicker{color:#cbd5e1}
+.invoice.midnight th{background:#263244;color:#f8fafc}
+.invoice.midnight td{border-color:#374151}
+.invoice.midnight .sumrow{color:#f8fafc}
+.invoice.midnight .grand{border-color:#c6a96b}
+@media(max-width:800px){
+  .items-head,.item-row{grid-template-columns:65px minmax(130px,1fr) 52px 58px 76px 82px 22px;min-width:620px}
+  .document-tools{padding:10px}
+  .history-actions .btn{font-size:11px;padding:8px}
+  .invoice table{font-size:9px}
+  .invoice th,.invoice td{padding:7px 4px;font-size:9px}
+}
+@media print{
+  .invoice.midnight{background:#111827!important;color:#f8fafc!important}
+  .invoice.midnight th{background:#263244!important;color:#f8fafc!important}
+}
+
+.invoice.cobalt{border-top:8px solid #2563eb}
+.invoice.cobalt h1,.invoice.cobalt .grand{color:#2563eb}
+.invoice.copper{border:1px solid #d6a47a;border-top:8px solid #a65b2e}
+.invoice.copper h1,.invoice.copper .grand{color:#a65b2e}
+.invoice.violet{border-top:8px solid #7c3aed}
+.invoice.violet h1,.invoice.violet .grand{color:#7c3aed}
+.invoice.sand{background:#fffaf0;border:1px solid #e8d8b8;border-top:8px solid #b08b57}
+.invoice.sand h1,.invoice.sand .grand{color:#9a713e}
+.invoice.mono{border:2px solid #333;border-radius:0;box-shadow:none}
+.invoice.mono h1,.invoice.mono .grand{color:#222}
+.invoice.mono th{background:#eee;color:#222}
+.history-actions{flex-wrap:wrap}
+
+
+/* Swift Invoice Pro — distinct invoice template layouts */
+.invoice{--accent:#2563eb;position:relative;overflow:hidden}
+.invoice .invoice-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:2px solid var(--accent);padding-bottom:24px}
+.invoice .issuer{min-width:0;flex:1}
+.invoice .docmeta{min-width:190px;text-align:right}
+.invoice .docmeta h1{font-size:30px;line-height:1.1;overflow-wrap:anywhere}
+.invoice .party{font-size:13px;font-weight:750;white-space:pre-line;overflow-wrap:anywhere}
+.invoice .muted{color:#64748b;font-size:11px;white-space:pre-line;overflow-wrap:anywhere}
+.invoice .billrow{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:27px 0}
+.invoice .kicker{font-size:9px;letter-spacing:1.5px;color:#94a3b8;font-weight:800;margin-bottom:8px}
+.invoice table{width:100%;border-collapse:collapse;margin:8px 0 20px}
+.invoice th{text-align:left;background:#f1f5f9;color:#475569;font-size:10px;padding:11px 9px}
+.invoice td{padding:12px 9px;border-bottom:1px solid #e2e8f0;font-size:11px;overflow-wrap:anywhere}
+.invoice td:nth-child(n+2),.invoice th:nth-child(n+2){text-align:right}
+.invoice .summary{width:min(100%,290px);margin-left:auto}
+.invoice .sumrow{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:11px}
+.invoice .grand{border-top:2px solid var(--accent);margin-top:7px;padding-top:12px;font-size:17px;font-weight:800;color:var(--accent)}
+.invoice .notes{margin-top:27px;font-size:11px;white-space:pre-line;overflow-wrap:anywhere}
+.invoice .notes p{margin:6px 0}
+.invoice .sign{margin-top:28px;font-size:11px}
+.invoice .sign img{max-width:180px;max-height:65px;display:block;object-fit:contain}
+.invoice .invoice-footer{margin-top:35px;padding-top:12px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:10px;text-align:center}
+.invoice .logo{max-width:125px;max-height:72px;object-fit:contain;display:block;margin-bottom:12px}
+/* 01 Modern Accent: balanced two-column header and blue total */
+.invoice.modern{border-top:6px solid var(--accent)}
+.invoice.modern .invoice-header{border-bottom:1px solid #dbe3ef}
+.invoice.modern th{background:#eff6ff;color:#1e40af}
+/* 02 Classic Corporate: framed page, traditional rules */
+.invoice.classic{border:2px solid #334155;border-radius:0}
+.invoice.classic .invoice-header{border-bottom:4px double #334155}
+.invoice.classic h1{color:#172033}
+.invoice.classic th{background:#e5e7eb;color:#111827}
+/* 03 Minimalist: airy typography, no card shadows */
+.invoice.minimal{box-shadow:none;border-top:2px solid #111827;border-radius:0}
+.invoice.minimal .invoice-header{border:0}
+.invoice.minimal th{background:#fff;border-bottom:1px solid #94a3b8}
+.invoice.minimal td{border-bottom:1px solid #f1f5f9}
+.invoice.minimal .kicker{color:#64748b}
+/* 04 Bold Executive: strong full-width masthead */
+.invoice.bold .invoice-header{background:var(--accent);color:#fff;margin:-54px -58px 0;padding:38px 58px 30px;border:0}
+.invoice.bold .invoice-header h1,.invoice.bold .invoice-header .muted{color:#fff}
+.invoice.bold .invoice-header .party{color:#fff}
+.invoice.bold .invoice-footer{border-color:#cbd5e1}
+/* 05 Compact Receipt: narrow mono receipt */
+.invoice.receipt{max-width:500px;min-height:0;padding:34px;font-family:ui-monospace,SFMono-Regular,monospace;border:1px dashed #64748b;border-radius:3px}
+.invoice.receipt .invoice-header{display:block;text-align:center;border-bottom:1px dashed #64748b}
+.invoice.receipt .docmeta{text-align:center;margin:18px 0 0}
+.invoice.receipt .docmeta h1{font-size:23px}
+.invoice.receipt .billrow{display:block;padding:18px 0}
+.invoice.receipt .summary{width:100%}
+.invoice.receipt .invoice-footer{border-top:1px dashed #64748b}
+/* 06 Elegant Serif: editorial typography and champagne rules */
+.invoice.elegant{font-family:Georgia,"Times New Roman",serif;border:1px solid #d6c6a5}
+.invoice.elegant h1{font-family:Georgia,serif;letter-spacing:2px;color:#8b6b3f}
+.invoice.elegant .invoice-header{border-bottom:1px solid #b99b68}
+.invoice.elegant th{background:#f8f3e9;color:#6b5436}
+.invoice.elegant .grand{color:#8b6b3f;border-color:#b99b68}
+/* 07 Corporate Blue: left company rail and formal table */
+.invoice.corporate{border-top:8px solid #0f3b66;border-radius:4px}
+.invoice.corporate .invoice-header{border-bottom:3px solid #0f3b66}
+.invoice.corporate h1,.invoice.corporate .grand{color:#0f3b66}
+.invoice.corporate th{background:#e8f0f8;color:#0f3b66}
+/* 08 Emerald Fresh: green sidebar accent */
+.invoice.emerald{border-top:8px solid #047857}
+.invoice.emerald h1,.invoice.emerald .grand{color:#047857}
+.invoice.emerald th{background:#ecfdf5;color:#065f46}
+/* 09 Rose Premium: soft rose panel and delicate lines */
+.invoice.rose{border:1px solid #f1c6d0;border-top:7px solid #be5674}
+.invoice.rose h1,.invoice.rose .grand{color:#be5674}
+.invoice.rose th{background:#fff1f4;color:#9d174d}
+/* 10 Midnight Luxe: dark stationery */
+.invoice.midnight{background:#111827;color:#f8fafc;border-top:7px solid #c6a96b}
+.invoice.midnight h1,.invoice.midnight .grand{color:#e7c77c}
+.invoice.midnight .muted,.invoice.midnight .kicker{color:#cbd5e1}
+.invoice.midnight th{background:#263244;color:#f8fafc}
+.invoice.midnight td{border-color:#374151}
+.invoice.midnight .sumrow{color:#f8fafc}
+.invoice.midnight .grand{border-color:#c6a96b}
+.invoice.midnight .invoice-footer{border-color:#374151;color:#9ca3af}
+/* 11 Cobalt Edge: offset cobalt rule and crisp geometry */
+.invoice.cobalt{border-top:8px solid #2563eb;border-radius:0 18px 0 18px}
+.invoice.cobalt .invoice-header{border-bottom:1px solid #93c5fd}
+.invoice.cobalt h1,.invoice.cobalt .grand{color:#2563eb}
+.invoice.cobalt th{background:#dbeafe;color:#1e40af}
+/* 12 Copper Classic: warm copper lines */
+.invoice.copper{border:1px solid #d6a47a;border-top:8px solid #a65b2e;border-radius:2px}
+.invoice.copper h1,.invoice.copper .grand{color:#a65b2e}
+.invoice.copper th{background:#f8eee6;color:#854d0e}
+/* 13 Violet Studio: creative split header */
+.invoice.violet{border-top:8px solid #7c3aed}
+.invoice.violet .invoice-header{border-bottom:2px dashed #c4b5fd}
+.invoice.violet h1,.invoice.violet .grand{color:#7c3aed}
+.invoice.violet th{background:#f3e8ff;color:#6b21a8}
+/* 14 Warm Sand: soft paper */
+.invoice.sand{background:#fffaf0;border:1px solid #e8d8b8;border-top:8px solid #b08b57}
+.invoice.sand h1,.invoice.sand .grand{color:#9a713e}
+.invoice.sand th{background:#f3ead9;color:#795b35}
+.invoice.sand td{border-color:#eadcc5}
+/* 15 Monochrome: strict black and white */
+.invoice.mono{border:2px solid #333;border-radius:0;box-shadow:none}
+.invoice.mono h1,.invoice.mono .grand{color:#222}
+.invoice.mono .invoice-header{border-bottom:3px solid #222}
+.invoice.mono th{background:#eee;color:#222}
+.invoice.mono .grand{border-color:#222}
+@media(max-width:600px){
+ .invoice .invoice-header{gap:12px}
+ .invoice .docmeta{min-width:115px}
+ .invoice .docmeta h1{font-size:20px}
+ .invoice .billrow{gap:12px}
+ .invoice table{table-layout:fixed}
+ .invoice th,.invoice td{padding:7px 4px;font-size:9px}
+ .invoice .summary{width:100%;max-width:270px}
+ .invoice.bold .invoice-header{margin:-28px -20px 0;padding:28px 20px}
+ .invoice.receipt{padding:22px 16px}
+}
+@media print{
+ .invoice{box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .invoice.midnight{background:#111827!important;color:#f8fafc!important}
+ .invoice.midnight th{background:#263244!important;color:#f8fafc!important}
+}
+
+
+/* MOBILE WIDTH / CLIPPING FIX — Swift Invoice Pro */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+*, *::before, *::after { box-sizing: border-box; }
+img, canvas, svg, video { max-width: 100%; }
+.shell, .workspace, .panel, .settings, .editor, .preview-wrap,
+.document-tools, .section-head, .two, .totals-input,
+.seo-content, footer {
+  min-width: 0;
+  max-width: 100%;
+}
+.workspace > *, .two > *, .feature-grid > * { min-width: 0; }
+.document-tools > *,
+.document-tools .btn,
+.document-tools button,
+.document-tools select,
+.document-tools input,
+.document-tools label {
+  max-width: 100%;
+}
+.document-tools .full,
+.document-tools > .btn,
+.document-tools > button {
+  display: block;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.history-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+}
+.history-actions .btn {
+  min-width: 0;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.topbar { min-width: 0; max-width: 100%; }
+.brand { min-width: 0; flex: 1 1 auto; }
+.top-controls { min-width: 0; flex: 0 1 auto; }
+.top-controls select { min-width: 0; max-width: 48vw; }
+@media (max-width: 800px) {
+  .shell { width: 100%; padding-left: 12px; padding-right: 12px; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .settings, .editor, .preview-wrap { width: 100%; min-width: 0; }
+  .panel { width: 100%; padding: 14px; }
+  .section-head { flex-wrap: wrap; }
+  .section-head h2 { min-width: 0; overflow-wrap: anywhere; }
+  .document-tools { width: 100%; overflow: hidden; }
+  .history-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two > .wide { grid-column: 1 / -1; }
+  .totals-input { width: 100%; max-width: 100%; }
+  .preview-head { min-width: 0; gap: 10px; flex-wrap: wrap; }
+  .preview-head .btn { max-width: 100%; white-space: normal; }
+  .invoice { width: 100%; max-width: 100%; min-width: 0; }
+}
+@media (max-width: 420px) {
+  .topbar { padding-left: 9px; padding-right: 9px; gap: 6px; }
+  .brand { font-size: 13px; gap: 6px; }
+  .brand small { font-size: 7px; letter-spacing: 1px; }
+  .brandmark { width: 32px; height: 32px; flex: 0 0 32px; }
+  .top-controls select { font-size: 11px; padding: 8px 5px; }
+  .shell { padding-left: 9px; padding-right: 9px; }
+  .panel { padding: 11px; }
+  .history-actions { gap: 6px; }
+  .history-actions .btn { font-size: 10px; padding: 8px 5px; }
+  .two { gap: 2px 8px; }
+}
+/* The item editor may scroll internally; it must never widen the page. */
+.items-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.items-head, .item-row { width: max-content; }
+
+
+/* 10 additional layouts: the position and order of information changes per layout. */
+.invoice.centered .invoice-header{display:block;text-align:center;border-bottom:1px solid var(--accent)}
+.invoice.centered .issuer,.invoice.centered .docmeta{text-align:center}
+.invoice.centered .logo{margin:0 auto 12px}
+.invoice.centered .billrow{grid-template-columns:1fr 1fr;text-align:center}
+.invoice.centered .reference-block{text-align:center}
+.invoice.centered .summary{margin:18px auto 0}
+.invoice.centered .invoice-footer{text-align:center}
+
+.invoice.sidebar{padding-left:205px}
+.invoice.sidebar .invoice-header{display:block;position:relative;border:0;padding:0}
+.invoice.sidebar .issuer{position:absolute;left:-205px;top:-54px;bottom:-500px;width:165px;padding:38px 18px;background:#172554;color:#fff}
+.invoice.sidebar .issuer .party,.invoice.sidebar .issuer .muted{color:#fff}
+.invoice.sidebar .docmeta{text-align:left;border-bottom:2px solid var(--accent);padding-bottom:20px}
+.invoice.sidebar .billrow{padding-top:25px}
+.invoice.sidebar .summary{margin-left:0}
+.invoice.sidebar .invoice-footer{text-align:left}
+
+.invoice.editorial .invoice-header{display:flex;flex-direction:column-reverse;align-items:flex-start;border:0;padding-bottom:12px}
+.invoice.editorial .docmeta{text-align:left;width:100%;border-bottom:1px solid var(--accent);padding-bottom:18px}
+.invoice.editorial .docmeta h1{font-size:48px;letter-spacing:-2px}
+.invoice.editorial .issuer{padding-top:18px}
+.invoice.editorial .billrow{grid-template-columns:1.4fr .6fr;border-bottom:1px solid #e2e8f0}
+.invoice.editorial .summary{width:100%;max-width:none;border-top:1px solid var(--accent);padding-top:12px}
+.invoice.editorial .grand{font-size:21px}
+
+.invoice.letterhead .invoice-header{display:flex;align-items:center;border-bottom:4px double var(--accent);padding-bottom:18px}
+.invoice.letterhead .issuer{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.invoice.letterhead .issuer .logo{grid-row:span 3;margin:0}
+.invoice.letterhead .docmeta{text-align:right}
+.invoice.letterhead .billrow{display:block;padding:22px 0}
+.invoice.letterhead .reference-block{margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0}
+.invoice.letterhead .invoice-footer{text-align:left}
+
+.invoice.columns .billrow{grid-template-columns:1fr 1fr;gap:0;padding:0;margin:25px 0}
+.invoice.columns .billrow>div{padding:18px 20px;background:#f8fafc}
+.invoice.columns .billrow>div+div{border-left:2px solid #fff}
+.invoice.columns table{margin-top:25px}
+.invoice.columns .summary{margin-left:0;width:100%;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.invoice.columns .sumrow{display:block;border:1px solid #e2e8f0;padding:10px}
+.invoice.columns .sumrow b{display:block;margin-top:5px}
+.invoice.columns .grand{background:#eff6ff;border-color:var(--accent)}
+
+.invoice.banner .invoice-header{display:block;background:var(--accent);color:#fff;margin:-54px -58px 25px;padding:32px 58px;border:0}
+.invoice.banner .invoice-header .issuer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.invoice.banner .invoice-header .logo{margin:0}
+.invoice.banner .invoice-header .docmeta{text-align:left;margin-top:18px;border-top:1px solid #ffffff66;padding-top:15px}
+.invoice.banner .invoice-header h1,.invoice.banner .invoice-header .muted,.invoice.banner .invoice-header .party{color:#fff}
+.invoice.banner .billrow{padding-top:8px}
+.invoice.banner .summary{background:#f8fafc;padding:14px 18px;border-radius:8px}
+.invoice.banner .grand{border-color:var(--accent)}
+
+.invoice.bottom .invoice-header{border-bottom:1px solid var(--accent)}
+.invoice.bottom .billrow{order:1}
+.invoice.bottom table{order:2}
+.invoice.bottom .notes{order:3}
+.invoice.bottom .sign{order:4}
+.invoice.bottom .summary{order:5;width:100%;max-width:none;margin:20px 0 0;padding:18px 22px;background:#f1f5f9;border-top:4px solid var(--accent)}
+.invoice.bottom .invoice-footer{order:6}
+.invoice.bottom{display:flex;flex-direction:column}
+.invoice.bottom .invoice-header{order:0}
+
+.invoice.asymmetric .invoice-header{display:grid;grid-template-columns:1.5fr .8fr;align-items:end;border:0;padding-bottom:12px}
+.invoice.asymmetric .docmeta{text-align:left;background:#f1f5f9;padding:18px;border-left:5px solid var(--accent)}
+.invoice.asymmetric .docmeta h1{font-size:35px}
+.invoice.asymmetric .billrow{grid-template-columns:1.6fr .4fr;align-items:start}
+.invoice.asymmetric .reference-block{border-left:3px solid var(--accent);padding-left:12px}
+.invoice.asymmetric .summary{margin-left:0;width:65%;max-width:none}
+.invoice.asymmetric .grand{font-size:20px}
+
+.invoice.stacked .invoice-header{display:flex;flex-direction:column;gap:16px}
+.invoice.stacked .docmeta{text-align:left;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding-top:12px;border-top:1px solid var(--accent)}
+.invoice.stacked .docmeta h1{grid-column:1/-1}
+.invoice.stacked .billrow{display:flex;flex-direction:column;gap:14px}
+.invoice.stacked .billrow>div{padding:12px 15px;background:#f8fafc;border-left:4px solid var(--accent)}
+.invoice.stacked .summary{width:100%;max-width:none;margin:16px 0}
+.invoice.stacked .invoice-footer{text-align:left}
+
+.invoice.compact{padding:36px 38px;min-height:0}
+.invoice.compact .invoice-header{display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:1px solid var(--accent);padding-bottom:12px}
+.invoice.compact .docmeta{text-align:right;min-width:150px}
+.invoice.compact .docmeta h1{font-size:23px}
+.invoice.compact .billrow{padding:14px 0;gap:12px}
+.invoice.compact table{margin:4px 0 12px}
+.invoice.compact th,.invoice.compact td{padding:7px 6px;font-size:10px}
+.invoice.compact .summary{width:230px}
+.invoice.compact .notes,.invoice.compact .sign{margin-top:16px}
+.invoice.compact .invoice-footer{margin-top:18px}
+
+.discount-control select{margin-bottom:4px}
+.discount-control.discount-disabled input{opacity:.55;background:#f8fafc}
+@media(max-width:600px){
+ .invoice.sidebar{padding-left:20px}
+ .invoice.sidebar .issuer{position:static;width:auto;margin:-28px -20px 18px;padding:20px}
+ .invoice.columns .summary{grid-template-columns:1fr 1fr}
+ .invoice.banner .invoice-header{margin:-28px -20px 20px;padding:24px 20px}
+ .invoice.asymmetric .invoice-header{grid-template-columns:1fr}
+ .invoice.asymmetric .docmeta{text-align:left}
+ .invoice.asymmetric .summary{width:100%}
+ .invoice.letterhead .issuer{grid-template-columns:1fr}
+ .invoice.letterhead .issuer .logo{grid-row:auto}
+}
