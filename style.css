@@ -1025,3 +1025,92 @@ img, canvas, svg, video { max-width: 100%; }
   .invoice-layout .invoice-items-table td:nth-child(5),
   .invoice-layout .invoice-items-table td:nth-child(6) { white-space: nowrap !important; }
 }
+
+/* MOBILE PREVIEW REFINEMENT: readable item cards on phones; clean table on PDF. */
+@media screen and (max-width: 700px) {
+  .preview-wrap .invoice-layout .layout-head {
+    display: flex !important;
+    align-items: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+  }
+  .preview-wrap .invoice-layout .brand-block {
+    flex: 1 1 54% !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+  }
+  .preview-wrap .invoice-layout .brand-block > div { min-width: 0; }
+  .preview-wrap .invoice-layout .brand-block .logo { max-width: 48px; max-height: 48px; }
+  .preview-wrap .invoice-layout .meta-block {
+    flex: 0 1 44% !important;
+    min-width: 0 !important;
+    text-align: right !important;
+  }
+  .preview-wrap .invoice-layout .meta-block h1 { font-size: 21px !important; }
+  .preview-wrap .invoice-layout .brand-block .muted { overflow-wrap: anywhere; word-break: normal; }
+
+  .preview-wrap .invoice-layout .invoice-table-wrap { overflow: visible !important; }
+  .preview-wrap .invoice-layout .invoice-items-table,
+  .preview-wrap .invoice-layout .invoice-items-table tbody { display: block; width: 100% !important; }
+  .preview-wrap .invoice-layout .invoice-items-table thead { display: none; }
+  .preview-wrap .invoice-layout .invoice-items-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 8px 12px;
+    margin: 8px 0 14px;
+    border: 1px solid #e1e8f2;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 0 !important;
+    border-bottom: 1px solid #edf1f6;
+    text-align: right !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    font-size: 11px !important;
+  }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td::before {
+    flex: 0 0 auto;
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td:nth-child(1)::before { content: "SKU"; }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td:nth-child(2)::before { content: "Deskripsi"; }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td:nth-child(3)::before { content: "Jumlah"; }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td:nth-child(4)::before { content: "Satuan"; }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td:nth-child(5)::before { content: "Harga"; }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td:nth-child(6)::before { content: "Total"; }
+  .preview-wrap .invoice-layout .invoice-items-table tbody td:nth-child(6) { font-weight: 800; color: #172554; border-bottom: 0; }
+  .preview-wrap .invoice-layout .summary { width: 100% !important; max-width: 100% !important; }
+}
+
+/* PDF keeps a true six-column table with enough width for quantity and currency. */
+.invoice-layout .invoice-items-table th:nth-child(1),
+.invoice-layout .invoice-items-table td:nth-child(1) { width: 7% !important; }
+.invoice-layout .invoice-items-table th:nth-child(2),
+.invoice-layout .invoice-items-table td:nth-child(2) { width: 27% !important; }
+.invoice-layout .invoice-items-table th:nth-child(3),
+.invoice-layout .invoice-items-table td:nth-child(3) { width: 13% !important; white-space: nowrap !important; }
+.invoice-layout .invoice-items-table th:nth-child(4),
+.invoice-layout .invoice-items-table td:nth-child(4) { width: 10% !important; white-space: nowrap !important; }
+.invoice-layout .invoice-items-table th:nth-child(5),
+.invoice-layout .invoice-items-table td:nth-child(5) { width: 18% !important; white-space: nowrap !important; }
+.invoice-layout .invoice-items-table th:nth-child(6),
+.invoice-layout .invoice-items-table td:nth-child(6) { width: 25% !important; white-space: nowrap !important; }
+@media print {
+  .invoice-layout .invoice-items-table { display: table !important; }
+  .invoice-layout .invoice-items-table thead { display: table-header-group !important; }
+  .invoice-layout .invoice-items-table tbody { display: table-row-group !important; }
+  .invoice-layout .invoice-items-table tr { display: table-row !important; }
+  .invoice-layout .invoice-items-table th,
+  .invoice-layout .invoice-items-table td { display: table-cell !important; }
+}
