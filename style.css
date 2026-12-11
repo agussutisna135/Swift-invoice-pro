@@ -1140,3 +1140,65 @@ img, canvas, svg, video { max-width: 100%; }
   #invoicePreview.invoice .invoice-items-table td { display: table-cell !important; }
   #invoicePreview.invoice .invoice-items-table td::before { content: none !important; display: none !important; }
 }
+
+
+/* MOBILE HORIZONTAL TABLE — keep invoice item columns side-by-side like desktop. */
+@media screen and (max-width: 700px) {
+  #invoicePreview.invoice .invoice-table-wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain;
+  }
+  #invoicePreview.invoice .invoice-items-table {
+    display: table !important;
+    width: max-content !important;
+    min-width: 680px !important;
+    max-width: none !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+  }
+  #invoicePreview.invoice .invoice-items-table thead {
+    display: table-header-group !important;
+  }
+  #invoicePreview.invoice .invoice-items-table tbody {
+    display: table-row-group !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  #invoicePreview.invoice .invoice-items-table tbody tr {
+    display: table-row !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  #invoicePreview.invoice .invoice-items-table th,
+  #invoicePreview.invoice .invoice-items-table td {
+    display: table-cell !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 9px 10px !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    text-align: inherit;
+    font-size: 11px !important;
+  }
+  #invoicePreview.invoice .invoice-items-table td::before {
+    content: none !important;
+    display: none !important;
+  }
+  #invoicePreview.invoice .invoice-items-table td:nth-child(2) {
+    min-width: 120px !important;
+    white-space: normal !important;
+  }
+}
