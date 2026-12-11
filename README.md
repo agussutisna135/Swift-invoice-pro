@@ -1,55 +1,56 @@
-# SwiftInvoice Pro — Global Edition
+# Swift Invoice Pro — Global Edition
 
-A static, client-side invoice generator for GitHub Pages.
+A static, browser-based invoice generator designed for GitHub Pages. The current version processes invoice data in the visitor’s browser and does not require an account.
 
-## Features
-- 10 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL layout), Japanese, Simplified Chinese and Traditional Chinese.
-- 10 currency choices: USD, EUR, GBP, CAD, AUD, JPY, INR, IDR, SGD and AED.
-- Five invoice layouts: Modern Accent, Classic Corporate, Minimalist Clean, Bold Executive and Compact Receipt.
-- Seven business presets, five document types, logo upload, signature canvas, tax and discount calculations.
-- Browser local storage, JSON backup import/export, responsive layout and print-to-PDF without an app watermark.
-- SEO basics: title, description, canonical placeholders, structured data, robots.txt, sitemap.xml, privacy, terms, about and contact pages.
-- AdSense placement placeholders. No AdSense account or approval is included.
+## Current features
+
+- 10 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese and Traditional Chinese.
+- 28 currency options (formatting only; no live currency conversion).
+- 25 invoice design templates.
+- 12 business presets.
+- Five document types: invoice, tax invoice, proforma invoice, receipt and estimate/quote.
+- Business logo upload and signature canvas.
+- Line items with SKU, description, quantity, unit and rate.
+- Tax, percentage/fixed discount, notes and payment details.
+- Automatic draft saving in browser storage.
+- Invoice history: save, open, duplicate and delete (up to 100 entries).
+- JSON backup export and import, including draft and invoice history.
+- Print dialog for saving documents as PDF without an app watermark.
+- Responsive layout, SEO content pages, privacy policy, terms and contact page.
+- Ad placement placeholders only; no AdSense account, approval or earnings are included.
 
 ## Publish on GitHub Pages
-1. Create a public GitHub repository (or use an existing one).
-2. Upload the contents of this ZIP to the repository root. `index.html` must be at the root.
-3. Edit `index.html`, all support page canonical URLs, `robots.txt`, and `sitemap.xml`: replace `YOUR-GITHUB-USERNAME` and `YOUR-REPOSITORY` with your real GitHub Pages address.
-4. Replace the contact email placeholder in `contact.html` with an email address you control.
-5. In GitHub: Settings → Pages → Deploy from a branch → `main` → `/ (root)` → Save.
-6. Open the published URL and test the invoice on mobile and desktop.
 
-## Google AdSense setup (important)
-1. Publish a complete, working website first, preferably on a custom domain you control.
-2. Apply to Google AdSense using your own Google account and add the exact site URL.
-3. Wait for Google's review and follow the current AdSense policies and consent requirements for your audience.
-4. If approved, add the AdSense script Google provides to the `<head>` of `index.html` and any pages where required. Replace the ad placeholder blocks with the exact ad-unit code generated in your AdSense account.
-5. Replace `ads.txt` with the exact authorized seller line supplied by Google. Do not use the example line as-is.
-6. Never click your own ads, encourage ad clicks, place ads next to misleading controls, or show ads on empty/under-construction pages.
+1. Create or open the GitHub repository that will host this site.
+2. Upload the contents of this folder to the repository root; `index.html` must be at the root.
+3. In GitHub, open **Settings → Pages** and select **Deploy from a branch**, branch `main`, folder `/ (root)`, then save.
+4. Confirm the exact published GitHub Pages URL. Add that URL as the canonical URL on each public page and populate `sitemap.xml` and the sitemap line in `robots.txt`.
+5. Replace the contact email placeholder in `contact.html` with an email address you control.
+6. Test all invoice workflows on mobile and desktop before promoting the website.
 
-## Important limitations
-- This static version does not send invoices by email, sync across devices, provide user accounts, or store data on a server.
-- Local storage is specific to the browser/device. Export JSON backups regularly. Uploaded logo and signature are stored in the browser profile.
-- Currency selection formats amounts; it does not perform live currency conversion.
-- Tax rates and invoice formats vary by jurisdiction. Users must verify local legal and tax requirements.
-- The Arabic interface uses RTL page direction; the generated invoice preview follows RTL direction. Some mixed-language or numeric layouts may need manual review.
-- Google AdSense approval, earnings, traffic, domain ownership and ranking are not guaranteed.
+## Google AdSense
 
+- Publish a complete, useful and working website before applying.
+- Apply using your own Google account and the exact published site URL.
+- Add the AdSense script and ad-unit code only after approval, using the exact code supplied by Google.
+- Replace `ads.txt` with the exact authorized-seller record supplied by Google. Do not publish a made-up publisher ID or the example record.
+- Keep ads away from invoice controls and never encourage clicks or click your own ads.
+- Follow current Google policies and applicable consent requirements for visitors in different regions.
 
-## V4 Global Ultimate — improvements
-- Fixed line-item typing: entering a description or number no longer rebuilds the input row on every keystroke.
-- Added SKU and unit fields for products, stock, services, materials and labor.
-- Added invoice history saved in the current browser (save, open, duplicate and delete).
-- Added a New Invoice action that increments the trailing invoice number.
-- Added multi-line business presets for freelancers, agencies, retail, consulting, construction, healthcare, events, restaurants, suppliers, distributors, general companies and professional services.
-- Added ten new design themes beyond the original five (15 total), including Elegant Serif, Corporate Blue, Emerald Fresh, Rose Premium, Midnight Luxe, Cobalt Edge, Copper Classic, Violet Studio, Warm Sand and Monochrome.
-- Restores the signature canvas after reloading a saved profile.
-- Backup export/import now includes both the current profile and saved invoice history.
-- Currency/date formatting follows the selected interface locale.
+## Important limitations of this static version
 
-## Before publishing
-1. Replace the placeholder GitHub Pages URL in `sitemap.xml` and `robots.txt` with your final published URL.
-2. Replace `YOUR-CONTACT-EMAIL` in `contact.html` with a working public contact address.
-3. Do not add a made-up AdSense publisher ID. Keep ad placeholders until Google approves the site; then insert the exact ad code and `ads.txt` record supplied by AdSense.
-4. Test invoice creation, history, backup import/export and PDF printing on both desktop and mobile browsers.
-5. Invoice data and history are stored in the visitor's browser only. They are not synchronized across devices and can be lost when browser storage is cleared.
+- Invoice data, profile details, logos, signatures, drafts and history are stored in the visitor’s browser/device only. There is no account system, server-side database or cross-device synchronization.
+- Export JSON backups regularly. Clearing browser storage can remove saved data.
+- Currency selection formats amounts; it does not convert exchange rates.
+- Tax rates, invoice requirements and legal formats vary by jurisdiction. Users must verify local requirements.
+- The print-to-PDF result depends on the browser and print settings.
+- AdSense approval, revenue, traffic, search rankings and domain ownership are not guaranteed.
+
+## Pre-publication checklist
+
+- [ ] Confirm the exact GitHub Pages URL and configure canonical URLs.
+- [ ] Populate `sitemap.xml` and `robots.txt` with that exact URL.
+- [ ] Replace the contact email placeholder with a monitored address.
+- [ ] Verify the favicon loads from `/favicon.svg`.
+- [ ] Test language switching, all 25 templates, currency formatting, line items, taxes, discounts, logo, signature, history, backup import/export and print-to-PDF.
+- [ ] Confirm no placeholder AdSense publisher ID or example ads.txt record is being presented as real.
