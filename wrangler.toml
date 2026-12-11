@@ -1,0 +1,11 @@
+name = "swift-invoice-premium"
+main = "worker.js"
+compatibility_date = "2026-12-11"
+
+[vars]
+FRONTEND_URL = "https://YOUR-GITHUB-PAGES-DOMAIN"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "swift-invoice-premium"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
