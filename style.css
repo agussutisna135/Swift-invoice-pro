@@ -758,3 +758,76 @@ img, canvas, svg, video { max-width: 100%; }
 .template.is-locked:focus-visible{outline:3px solid #a78bfa;outline-offset:2px;}
 #premiumStatus{font-size:12px;line-height:1.5;color:#6d4cc3;font-weight:650;}
 @media print{.premium-preview-ribbon{display:none!important;}}
+
+/* FINAL MOBILE PREVIEW SIZE FIX — wider sheet and readable table */
+@media (max-width: 800px) {
+  .preview-wrap {
+    width: calc(100% + 28px) !important;
+    max-width: none !important;
+    margin-left: -14px !important;
+    margin-right: -14px !important;
+    padding: 0 !important;
+  }
+  .preview-wrap .preview-head {
+    padding: 0 14px;
+  }
+  .preview-wrap .invoice {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 28px 18px !important;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .preview-wrap .invoice h1 {
+    font-size: 27px !important;
+    line-height: 1.2;
+  }
+  .preview-wrap .invoice .muted,
+  .preview-wrap .invoice .party,
+  .preview-wrap .invoice .sumrow,
+  .preview-wrap .invoice .notes,
+  .preview-wrap .invoice td {
+    font-size: 10px !important;
+    line-height: 1.45;
+  }
+  .preview-wrap .invoice .kicker,
+  .preview-wrap .invoice th {
+    font-size: 9px !important;
+  }
+  .preview-wrap .invoice .invoice-table-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  .preview-wrap .invoice .invoice-table-wrap .invoice-items-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: collapse;
+  }
+  .preview-wrap .invoice .invoice-items-table th,
+  .preview-wrap .invoice .invoice-items-table td {
+    padding: 8px 3px !important;
+    font-size: 9px !important;
+    line-height: 1.35;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal;
+  }
+  .preview-wrap .invoice .invoice-items-table th:nth-child(1),
+  .preview-wrap .invoice .invoice-items-table td:nth-child(1) { width: 14% !important; text-align: left !important; }
+  .preview-wrap .invoice .invoice-items-table th:nth-child(2),
+  .preview-wrap .invoice .invoice-items-table td:nth-child(2) { width: 30% !important; text-align: left !important; }
+  .preview-wrap .invoice .invoice-items-table th:nth-child(3),
+  .preview-wrap .invoice .invoice-items-table td:nth-child(3) { width: 8% !important; }
+  .preview-wrap .invoice .invoice-items-table th:nth-child(4),
+  .preview-wrap .invoice .invoice-items-table td:nth-child(4) { width: 10% !important; }
+  .preview-wrap .invoice .invoice-items-table th:nth-child(5),
+  .preview-wrap .invoice .invoice-items-table td:nth-child(5) { width: 17% !important; }
+  .preview-wrap .invoice .invoice-items-table th:nth-child(6),
+  .preview-wrap .invoice .invoice-items-table td:nth-child(6) { width: 21% !important; }
+  .preview-wrap .invoice .summary { width: 100% !important; max-width: 100% !important; }
+}
