@@ -154,18 +154,11 @@ function copyComputedStyles(source, target){
 function printPreviewExactly(){
  const source=$("invoicePreview");if(!source)return;
  document.getElementById("invoicePrintRoot")?.remove();
- const rect=source.getBoundingClientRect(),clone=source.cloneNode(true);
+ // Clone the invoice markup only. Do not freeze mobile computed styles: they
+ // force a narrow, stacked layout into the A4 print document.
+ const clone=source.cloneNode(true);
  clone.id="invoicePrintRoot";
- copyComputedStyles(source,clone);
- clone.style.setProperty("position","relative","important");
- clone.style.setProperty("display","block","important");
- clone.style.setProperty("width",`${rect.width}px`,"important");
- clone.style.setProperty("max-width","none","important");
- clone.style.setProperty("min-width","0","important");
- clone.style.setProperty("height",`${rect.height}px`,"important");
- clone.style.setProperty("min-height",`${rect.height}px`,"important");
- clone.style.setProperty("margin","0 auto","important");
- clone.style.setProperty("transform","none","important");
+ clone.removeAttribute("style");
  document.body.appendChild(clone);
  const cleanup=()=>{clone.remove();window.removeEventListener("afterprint",cleanup)};
  window.addEventListener("afterprint",cleanup,{once:true});

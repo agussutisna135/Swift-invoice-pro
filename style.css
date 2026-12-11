@@ -1207,3 +1207,37 @@ img, canvas, svg, video { max-width: 100%; }
     print-color-adjust: exact !important;
   }
 }
+
+
+/* FINAL PDF FIX: print one clean A4 invoice clone, never the on-page preview. */
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  html, body { width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #invoicePrintRoot, #invoicePrintRoot * { visibility: visible !important; }
+  #invoicePreview { display: none !important; }
+  #invoicePrintRoot {
+    display: block !important;
+    position: relative !important;
+    left: auto !important; top: auto !important;
+    width: 190mm !important; max-width: 190mm !important; min-width: 0 !important;
+    height: auto !important; min-height: 0 !important;
+    margin: 0 auto !important; padding: 10mm !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    break-inside: avoid !important; page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  }
+  #invoicePrintRoot .invoice-layout {
+    width: 100% !important; max-width: none !important;
+    min-height: 0 !important; height: auto !important;
+    overflow: visible !important;
+    break-inside: avoid-page !important; page-break-inside: avoid !important;
+  }
+  #invoicePrintRoot .invoice-table-wrap { width: 100% !important; overflow: visible !important; }
+  #invoicePrintRoot .invoice-items-table { width: 100% !important; min-width: 0 !important; table-layout: fixed !important; }
+  #invoicePrintRoot .invoice-items-table th,
+  #invoicePrintRoot .invoice-items-table td { overflow-wrap: anywhere !important; }
+  #invoicePrintRoot .premium-preview-ribbon { display: none !important; }
+}
