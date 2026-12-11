@@ -412,3 +412,11 @@ img, canvas, svg, video { max-width: 100%; }
   .item-row{gap:8px;padding:9px}
   .item-field input{font-size:12px;padding:9px 7px}
 }
+
+/* Invoice output: SKU and description are distinct printable columns. */
+.invoice-items-table{width:100%;table-layout:auto;border-collapse:collapse}
+.invoice-items-table th:first-child,.invoice-items-table td:first-child{width:13%;min-width:58px}
+.invoice-items-table th:nth-child(2),.invoice-items-table td:nth-child(2){width:32%;min-width:100px}
+.invoice-items-table .invoice-sku{overflow-wrap:anywhere}
+.invoice-items-table .invoice-description{overflow-wrap:anywhere}
+@media print{.invoice-items-table{width:100%;table-layout:fixed}.invoice-items-table th,.invoice-items-table td{overflow-wrap:anywhere}}

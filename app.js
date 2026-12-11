@@ -76,7 +76,7 @@ function renderItems(){
 function renderPreview(){
  const p=$("invoicePreview");if(!p)return;
  const totals=calc(),docKey=({"INVOICE":"docInvoice","TAX INVOICE":"docTax","PROFORMA INVOICE":"docProforma","RECEIPT":"docReceipt","ESTIMATE / QUOTE":"docEstimate"})[val("documentType")||"INVOICE"],doc=t(docKey||"docInvoice"),logo=logoData?`<img class="logo" src="${logoData}" alt="Business logo">`:"";
- const rows=items.map(x=>`<tr><td>${esc(x.description||"—")}${x.sku?`<br><small>SKU: ${esc(x.sku)}</small>`:""}</td><td>${esc(x.qty)}</td><td>${esc(x.unit)}</td><td>${money(n(x.rate))}</td><td>${money(n(x.qty)*n(x.rate))}</td></tr>`).join("");
+ const rows=items.map(x=>`<tr><td class="invoice-sku">${esc(x.sku||"—")}</td><td class="invoice-description">${esc(x.description||"—")}</td><td>${esc(x.qty)}</td><td>${esc(x.unit)}</td><td>${money(n(x.rate))}</td><td>${money(n(x.qty)*n(x.rate))}</td></tr>`).join("");
  const rtl=lang()==="ar"?" rtl":"";
  p.className=`invoice ${TEMPLATES.includes(activeTemplate)?activeTemplate:"modern"}${rtl}`;
  p.style.setProperty("--accent",val("accent")||"#2563eb");
@@ -88,7 +88,7 @@ function renderPreview(){
   <div class="docmeta"><div class="doc-kicker">${esc(t("documentType"))}</div><h1>${esc(doc)}</h1><b>${esc(val("invoiceNo")||"INV-0001")}</b><div class="muted">${esc(dateIssue)}: ${esc(dateText(val("issueDate")))}</div><div class="muted">${esc(dateDue)}: ${esc(dateText(val("dueDate")))}</div></div>
  </div>
  <div class="billrow"><div><div class="kicker">${esc(billTitle)}</div><div class="party">${esc(val("clientName")||t("clientName"))}</div><div class="muted">${esc(val("clientEmail"))}</div><div class="muted">${esc(val("clientAddress"))}</div></div><div class="reference-block">${val("reference")?`<div class="kicker">${esc(refTitle)}</div><div class="party">${esc(val("reference"))}</div>`:""}</div></div>
- <table><thead><tr><th>${esc(t("description"))}</th><th>${esc(t("quantity"))}</th><th>${esc(t("unit"))}</th><th>${esc(t("rate"))}</th><th>${esc(t("amount"))}</th></tr></thead><tbody>${rows||`<tr><td colspan="5">${esc(t("emptyItems"))}</td></tr>`}</tbody></table>
+ <table class="invoice-items-table"><thead><tr><th>${esc(t("sku"))}</th><th>${esc(t("description"))}</th><th>${esc(t("quantity"))}</th><th>${esc(t("unit"))}</th><th>${esc(t("rate"))}</th><th>${esc(t("amount"))}</th></tr></thead><tbody>${rows||`<tr><td colspan="6">${esc(t("emptyItems"))}</td></tr>`}</tbody></table>
  <div class="summary"><div class="sumrow"><span>${esc(t("subtotal"))}</span><b>${money(totals.subtotal)}</b></div>${totals.discountMode!=="none"&&totals.discountAmount>0?`<div class="sumrow"><span>${esc(t("discountLabel"))}${totals.discountMode==="percent"?` (${Math.min(100,n(val("discount")))}%)`:""}</span><b>− ${money(totals.discountAmount)}</b></div>`:""}<div class="sumrow"><span>${esc(t("taxLabel"))} (${n(val("tax"))}%)</span><b>${money(totals.taxAmount)}</b></div><div class="sumrow grand"><span>${esc(t("total"))}</span><b>${money(totals.total)}</b></div></div>
  ${val("notes")?`<div class="notes"><b>${esc(t("notesLabel"))}</b><p>${esc(val("notes"))}</p></div>`:""}
  ${val("payment")?`<div class="notes"><b>${esc(t("payment"))}</b><p>${esc(val("payment"))}</p></div>`:""}
