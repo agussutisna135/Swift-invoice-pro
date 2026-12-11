@@ -4,11 +4,12 @@ A static, browser-based invoice generator designed for GitHub Pages. The current
 
 ## Current features
 
-- 10 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese and Traditional Chinese.
+- 11 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese and Traditional Chinese.
 - 28 currency options (formatting only; no live currency conversion).
 - 25 invoice design templates.
 - 12 business presets.
-- Five document types: invoice, tax invoice, proforma invoice, receipt and estimate/quote.
+- Six document types: invoice, tax invoice, proforma invoice, prepayment invoice, receipt and estimate/quote.
+- 5 basic invoice designs and 20 advanced designs. All 25 are currently selectable; premium checkout/payment activation is not connected in this static release.
 - Business logo upload and signature canvas.
 - Line items with SKU, description, quantity, unit and rate.
 - Tax, percentage/fixed discount, notes and payment details.
@@ -52,5 +53,5 @@ A static, browser-based invoice generator designed for GitHub Pages. The current
 - [ ] Populate `sitemap.xml` and `robots.txt` with that exact URL.
 - [ ] Replace the contact email placeholder with a monitored address.
 - [ ] Verify the favicon loads from `/favicon.svg`.
-- [ ] Test language switching, all 25 templates, currency formatting, line items, taxes, discounts, logo, signature, history, backup import/export and print-to-PDF.
+- [ ] Test language switching (including Russian), all 25 templates, prepayment invoice, currency formatting, line items, taxes, discounts, logo, signature, history, backup import/export and print-to-PDF.
 - [ ] Confirm no placeholder AdSense publisher ID or example ads.txt record is being presented as real.

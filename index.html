@@ -15,7 +15,7 @@
   <a class="brand" href="./"><span class="brandmark">S</span><span>Swift Invoice <b>Pro</b><small>FREE GLOBAL INVOICE MAKER</small></span></a>
   <div class="top-controls">
     <select id="language" aria-label="Language">
-      <option value="en">🇺🇸 English</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="pt">🇧🇷 Português</option><option value="ar">🇸🇦 العربية</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option><option value="zh-TW">🇹🇼 繁體中文</option>
+      <option value="en">🇺🇸 English</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="pt">🇧🇷 Português</option><option value="ar">🇸🇦 العربية</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option><option value="zh-TW">🇹🇼 繁體中文</option><option value="ru">🇷🇺 Русский</option>
     </select>
     <button class="btn ghost" id="exportBtn">Export data</button>
     <label class="btn ghost import-label">Import data<input type="file" id="importFile" accept="application/json"></label>
@@ -48,7 +48,7 @@
         <option value="freelance">Freelancer & Creative</option><option value="agency">Software / IT Agency</option><option value="retail">Retail & Online Store</option><option value="consulting">Consulting & Legal</option><option value="construction">Construction & Trades</option><option value="medical">Medical & Healthcare</option><option value="events">Photography & Events</option><option value="restaurant" data-i18n="btRestaurant">Restaurant & Catering</option><option value="supplier" data-i18n="btSupplier">Supplier & Wholesale</option><option value="distributor" data-i18n="btDistributor">Distributor & Logistics</option><option value="company" data-i18n="btCompany">General Company</option><option value="services" data-i18n="btServices">Professional Services</option>
       </select>
       <label data-i18n="documentType">Document type</label>
-      <select id="documentType"><option>INVOICE</option><option>TAX INVOICE</option><option>PROFORMA INVOICE</option><option>RECEIPT</option><option>ESTIMATE / QUOTE</option></select>
+      <select id="documentType"><option>INVOICE</option><option>TAX INVOICE</option><option>PROFORMA INVOICE</option><option>RECEIPT</option><option>ESTIMATE / QUOTE</option><option>PREPAYMENT INVOICE</option></select>
       <label data-i18n="template">Design template</label>
       <div class="template-grid">
         <button class="template active" data-template="modern">Modern Accent</button><button class="template" data-template="classic">Classic Corporate</button><button class="template" data-template="minimal">Minimalist Clean</button><button class="template" data-template="bold">Bold Executive</button><button class="template" data-template="receipt">Compact Receipt</button>
@@ -69,6 +69,7 @@
         <button class="template" data-template="stacked">Stacked Layout</button>
         <button class="template" data-template="compact">Compact Grid</button>
       </div>
+      <div class="hint template-plan"><strong>FREE:</strong> 5 basic designs. <strong>PREMIUM:</strong> 20 advanced designs. Premium checkout is not connected yet; all 25 designs remain selectable in this release.</div>
       <label data-i18n="currency">Currency</label>
       <select id="currency"><option value="USD">USD — US Dollar ($)</option><option value="EUR">EUR — Euro (€)</option><option value="GBP">GBP — Pound (£)</option><option value="CAD">CAD — Canadian Dollar (CA$)</option><option value="AUD">AUD — Australian Dollar (A$)</option><option value="JPY">JPY — Japanese Yen (¥)</option><option value="INR">INR — Indian Rupee (₹)</option><option value="IDR">IDR — Indonesian Rupiah (Rp)</option><option value="SGD">SGD — Singapore Dollar (S$)</option><option value="AED">AED — UAE Dirham</option><option value="CHF">CHF — Swiss Franc</option><option value="CNY">CNY — Chinese Yuan</option><option value="HKD">HKD — Hong Kong Dollar</option><option value="NZD">NZD — New Zealand Dollar</option><option value="KRW">KRW — South Korean Won</option><option value="THB">THB — Thai Baht</option><option value="MYR">MYR — Malaysian Ringgit</option><option value="PHP">PHP — Philippine Peso</option><option value="VND">VND — Vietnamese Dong</option><option value="SAR">SAR — Saudi Riyal</option><option value="ZAR">ZAR — South African Rand</option><option value="MXN">MXN — Mexican Peso</option><option value="BRL">BRL — Brazilian Real</option><option value="TRY">TRY — Turkish Lira</option><option value="SEK">SEK — Swedish Krona</option><option value="NOK">NOK — Norwegian Krone</option><option value="DKK">DKK — Danish Krone</option><option value="PLN">PLN — Polish Złoty</option></select>
       <label data-i18n="accent">Accent color</label><input type="color" id="accent" value="#2563eb" class="color-input">

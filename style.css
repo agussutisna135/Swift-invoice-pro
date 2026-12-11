@@ -372,3 +372,4 @@ img, canvas, svg, video { max-width: 100%; }
 .discount-control.discount-disabled input{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){.items-scroll{overflow-x:auto}.items-head,.item-row{min-width:620px}.invoice.rtl .docmeta{text-align:right}}
 
+.template-plan{margin:10px 0 14px;line-height:1.55;font-size:.82rem;border-left:3px solid #64748b;background:#f8fafc}
