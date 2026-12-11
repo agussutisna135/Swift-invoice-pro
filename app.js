@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const DRAFT_KEY="swiftInvoiceProDraftV2", HISTORY_KEY="swiftInvoiceProHistoryV2";
 const FIELD_IDS=["businessType","documentType","currency","accent","fromName","fromEmail","fromAddress","fromPhone","clientName","clientEmail","clientAddress","invoiceNo","issueDate","dueDate","reference","discountMode","discount","tax","notes","payment"];
-const TEMPLATES=["modern","classic","minimal","bold","receipt","elegant","corporate","emerald","rose","midnight","cobalt","copper","violet","sand","mono","centered","sidebar","editorial","letterhead","columns","banner","bottom","asymmetric","stacked","compact"];
+const TEMPLATES=["modern","classic","minimal","bold","receipt","corporate","copper","mono","rose","cobalt","elegant","sidebar","editorial","letterhead","asymmetric","midnight","emerald","violet","sand","banner","centered","columns","stacked","bottom","compact"];
 const messages={
  en:{confirmNew:"Start a new invoice? Save the current invoice to history first if you need it.",saved:"Invoice saved to history.",imported:"Backup imported successfully.",badImport:"This file is not a valid Swift Invoice Pro backup.",select:"Please select a saved invoice first.",delete:"Delete this saved invoice?",deleted:"Saved invoice deleted.",logo:"Please choose an image file smaller than 2 MB."},
  id:{confirmNew:"Buat faktur baru? Simpan faktur saat ini ke riwayat terlebih dahulu jika masih diperlukan.",saved:"Faktur berhasil disimpan ke riwayat.",imported:"Cadangan berhasil diimpor.",badImport:"File ini bukan cadangan Swift Invoice Pro yang valid.",select:"Silakan pilih faktur dari riwayat terlebih dahulu.",delete:"Hapus faktur tersimpan ini?",deleted:"Faktur berhasil dihapus.",logo:"Pilih gambar dengan ukuran kurang dari 2 MB."},
@@ -41,8 +41,7 @@ function applyLanguage(){
  $("businessType")?.querySelectorAll("option").forEach((o,i)=>o.textContent=t(businessKeys[i]));
  const docKeys=["docInvoice","docTax","docProforma","docReceipt","docEstimate"];
  $("documentType")?.querySelectorAll("option").forEach((o,i)=>{o.value=["INVOICE","TAX INVOICE","PROFORMA INVOICE","RECEIPT","ESTIMATE / QUOTE"][i];o.textContent=t(docKeys[i])});
- const TEMPLATE_NAMES=["Your Business","ABC Corporation","Green Store","Elite Business","QuickShop","Modern Business","Elegant Corporate","Minimalist Clean","Creative Design","Professional Blue","Luxury Gold","Modern Sidebar","Gradient Style","Classic Elegant","Corporate Modern","Stylish Dark","Fresh Green","Bold Design","Geometric Style","Business Executive","Soft Pastel","Simple Modern","Two Column","Magazine Style","Creative Minimal"];
- document.querySelectorAll("[data-template]").forEach((b,i)=>b.textContent=TEMPLATE_NAMES[i]||b.textContent);
+ // Template names intentionally remain consistent with the 25-design catalog.
  const placeholders={fromName:"yourBusiness",fromEmail:"email",fromAddress:"address",fromPhone:"phone",clientName:"clientName",clientEmail:"clientEmail",clientAddress:"clientAddress",reference:"optional",notes:"notesPlaceholder",payment:"paymentPlaceholder"};
  Object.entries(placeholders).forEach(([id,k])=>{if($(id))$(id).placeholder=t(k)});
  const importLabel=document.querySelector(".import-label");if(importLabel){const input=importLabel.querySelector("input");importLabel.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=t("import")+" "});if(!Array.from(importLabel.childNodes).some(n=>n.nodeType===3))importLabel.insertBefore(document.createTextNode(t("import")+" "),input)}
@@ -78,26 +77,47 @@ function renderPreview(){
  const p=$("invoicePreview");if(!p)return;
  const totals=calc(),docKey=({"INVOICE":"docInvoice","TAX INVOICE":"docTax","PROFORMA INVOICE":"docProforma","RECEIPT":"docReceipt","ESTIMATE / QUOTE":"docEstimate"})[val("documentType")||"INVOICE"],doc=t(docKey||"docInvoice"),logo=logoData?`<img class="logo" src="${logoData}" alt="Business logo">`:"";
  const rows=items.map(x=>`<tr><td class="invoice-sku">${esc(x.sku||"—")}</td><td class="invoice-description">${esc(x.description||"—")}</td><td>${esc(x.qty)}</td><td>${esc(x.unit)}</td><td>${money(n(x.rate))}</td><td>${money(n(x.qty)*n(x.rate))}</td></tr>`).join("");
- const rtl=lang()==="ar"?" rtl":"";
- const displayTemplate=TEMPLATES.includes(previewTemplate)?previewTemplate:activeTemplate;
- const premiumPreview=TEMPLATES.indexOf(displayTemplate)>=5&&!window.SwiftPremium?.hasAccess();
- p.className=`invoice ${displayTemplate}${rtl}`;
- p.style.setProperty("--accent",val("accent")||"#2563eb");
- const billTitle=t("billTo"), refTitle=t("referenceLabel"), dateIssue=t("issueDate"), dateDue=t("dueDate");
- const layoutHeader = displayTemplate==="receipt" ? "receipt-header" : displayTemplate==="bold" ? "bold-header" : displayTemplate==="midnight" ? "luxury-header" : displayTemplate==="elegant" ? "serif-header" : "invoice-header";
- p.innerHTML=`
- ${premiumPreview?`<div class="premium-preview-ribbon">PREMIUM PREVIEW · LOCKED — SUBSCRIBE TO USE</div>`:""}
- <div class="${layoutHeader}">
-  <div class="issuer">${logo}<div class="party">${esc(val("fromName")||t("yourBusiness"))}</div><div class="muted">${esc(val("fromAddress"))}</div><div class="muted">${esc(val("fromEmail"))}${val("fromPhone")?" · "+esc(val("fromPhone")):""}</div></div>
-  <div class="docmeta"><div class="doc-kicker">${esc(t("documentType"))}</div><h1>${esc(doc)}</h1><b>${esc(val("invoiceNo")||"INV-0001")}</b><div class="muted">${esc(dateIssue)}: ${esc(dateText(val("issueDate")))}</div><div class="muted">${esc(dateDue)}: ${esc(dateText(val("dueDate")))}</div></div>
- </div>
- <div class="billrow"><div><div class="kicker">${esc(billTitle)}</div><div class="party">${esc(val("clientName")||t("clientName"))}</div><div class="muted">${esc(val("clientEmail"))}</div><div class="muted">${esc(val("clientAddress"))}</div></div><div class="reference-block">${val("reference")?`<div class="kicker">${esc(refTitle)}</div><div class="party">${esc(val("reference"))}</div>`:""}</div></div>
- <div class="invoice-table-wrap"><table class="invoice-items-table"><thead><tr><th>${esc(t("sku"))}</th><th>${esc(t("description"))}</th><th>${esc(t("quantity"))}</th><th>${esc(t("unit"))}</th><th>${esc(t("rate"))}</th><th>${esc(t("amount"))}</th></tr></thead><tbody>${rows||`<tr><td colspan="6">${esc(t("emptyItems"))}</td></tr>`}</tbody></table></div>
- <div class="summary"><div class="sumrow"><span>${esc(t("subtotal"))}</span><b>${money(totals.subtotal)}</b></div>${totals.discountMode!=="none"&&totals.discountAmount>0?`<div class="sumrow"><span>${esc(t("discountLabel"))}${totals.discountMode==="percent"?` (${Math.min(100,n(val("discount")))}%)`:""}</span><b>− ${money(totals.discountAmount)}</b></div>`:""}<div class="sumrow"><span>${esc(t("taxLabel"))} (${n(val("tax"))}%)</span><b>${money(totals.taxAmount)}</b></div><div class="sumrow grand"><span>${esc(t("total"))}</span><b>${money(totals.total)}</b></div></div>
- ${val("notes")?`<div class="notes"><b>${esc(t("notesLabel"))}</b><p>${esc(val("notes"))}</p></div>`:""}
- ${val("payment")?`<div class="notes"><b>${esc(t("payment"))}</b><p>${esc(val("payment"))}</p></div>`:""}
- ${signatureData?`<div class="sign"><b>${esc(t("signatureLabel"))}</b><img src="${signatureData}" alt="${esc(t("signature"))}"></div>`:""}
- <div class="invoice-footer">${esc(t("notesPlaceholder").split(".")[0])}</div>`;
+ const rtl=lang()==="ar"?" rtl":"",id=TEMPLATES.includes(previewTemplate)?previewTemplate:activeTemplate;
+ const premiumPreview=TEMPLATES.indexOf(id)>=5&&!window.SwiftPremium?.hasAccess();
+ p.className=`invoice ${id}${rtl}`;p.dataset.template=id;p.style.setProperty("--accent",val("accent")||"#2563eb");
+ const billTitle=esc(t("billTo")),refTitle=esc(t("referenceLabel")),dateIssue=esc(t("issueDate")),dateDue=esc(t("dueDate"));
+ const issuer=`<div class="brand-block">${logo}<div><div class="party">${esc(val("fromName")||t("yourBusiness"))}</div><div class="muted">${esc(val("fromAddress"))}</div><div class="muted">${esc(val("fromEmail"))}${val("fromPhone")?" · "+esc(val("fromPhone")):""}</div></div></div>`;
+ const meta=`<div class="meta-block"><div class="doc-kicker">${esc(t("documentType"))}</div><h1>${esc(doc)}</h1><b>${esc(val("invoiceNo")||"INV-0001")}</b><div class="muted">${dateIssue}: ${esc(dateText(val("issueDate")))}</div><div class="muted">${dateDue}: ${esc(dateText(val("dueDate")))}</div></div>`;
+ const bill=`<section class="bill-card"><div class="kicker">${billTitle}</div><div class="party">${esc(val("clientName")||t("clientName"))}</div><div class="muted">${esc(val("clientEmail"))}</div><div class="muted">${esc(val("clientAddress"))}</div></section>`;
+ const ref=val("reference")?`<section class="reference-block"><div class="kicker">${refTitle}</div><div class="party">${esc(val("reference"))}</div></section>`:"";
+ const table=`<div class="invoice-table-wrap"><table class="invoice-items-table"><thead><tr><th>${esc(t("sku"))}</th><th>${esc(t("description"))}</th><th>${esc(t("quantity"))}</th><th>${esc(t("unit"))}</th><th>${esc(t("rate"))}</th><th>${esc(t("amount"))}</th></tr></thead><tbody>${rows||`<tr><td colspan="6">${esc(t("emptyItems"))}</td></tr>`}</tbody></table></div>`;
+ const summary=`<section class="summary"><div class="sumrow"><span>${esc(t("subtotal"))}</span><b>${money(totals.subtotal)}</b></div>${totals.discountMode!=="none"&&totals.discountAmount>0?`<div class="sumrow"><span>${esc(t("discountLabel"))}${totals.discountMode==="percent"?` (${Math.min(100,n(val("discount")))}%)`:""}</span><b>− ${money(totals.discountAmount)}</b></div>`:""}<div class="sumrow"><span>${esc(t("taxLabel"))} (${n(val("tax"))}%)</span><b>${money(totals.taxAmount)}</b></div><div class="sumrow grand"><span>${esc(t("total"))}</span><b>${money(totals.total)}</b></div></section>`;
+ const notes=`${val("notes")?`<section class="notes"><b>${esc(t("notesLabel"))}</b><p>${esc(val("notes"))}</p></section>`:""}${val("payment")?`<section class="notes"><b>${esc(t("payment"))}</b><p>${esc(val("payment"))}</p></section>`:""}${signatureData?`<section class="sign"><b>${esc(t("signatureLabel"))}</b><img src="${signatureData}" alt="${esc(t("signature"))}"></section>`:""}`;
+ const footer=`<footer class="invoice-footer">${esc(t("notesPlaceholder").split(".")[0])}</footer>`;
+ // Each design has its own composition, not merely a different color.
+ const layouts={
+ modern:`<header class="layout-head head-modern">${issuer}${meta}</header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${notes}${summary}</div>`,
+ classic:`<header class="layout-head head-classic"><div class="classic-rule">${issuer}</div>${meta}</header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ minimal:`<header class="layout-head head-minimal">${meta}${issuer}</header><div class="minimal-line"></div><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ bold:`<header class="layout-head head-bold"><div class="bold-title">${meta}</div>${issuer}</header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${notes}${summary}</div>`,
+ receipt:`<header class="layout-head head-receipt">${issuer}${meta}</header><div class="receipt-bill">${bill}${ref}</div>${table}<div class="receipt-total">${summary}</div>${notes}`,
+ elegant:`<header class="layout-head head-elegant"><div class="elegant-mark">✦</div>${meta}${issuer}</header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ corporate:`<header class="layout-head head-corporate">${issuer}${meta}</header><div class="corporate-band">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ emerald:`<header class="layout-head head-emerald">${meta}${issuer}</header><div class="layout-bill">${bill}${ref}</div><div class="emerald-table">${table}</div><div class="layout-bottom">${notes}${summary}</div>`,
+ rose:`<header class="layout-head head-rose">${issuer}<div class="rose-doc">${meta}</div></header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ midnight:`<header class="layout-head head-midnight">${issuer}${meta}</header><div class="midnight-panel">${bill}${ref}</div>${table}<div class="layout-bottom">${notes}${summary}</div>`,
+ cobalt:`<header class="layout-head head-cobalt">${meta}${issuer}</header><div class="cobalt-grid">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ copper:`<header class="layout-head head-copper">${issuer}${meta}</header><div class="copper-divider"></div><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ violet:`<header class="layout-head head-violet">${meta}${issuer}</header><div class="violet-card">${bill}${ref}</div>${table}<div class="layout-bottom">${notes}${summary}</div>`,
+ sand:`<header class="layout-head head-sand">${issuer}<div>${meta}</div></header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ mono:`<header class="layout-head head-mono">${meta}${issuer}</header><div class="mono-rule"></div><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ centered:`<header class="layout-head head-centered">${issuer}${meta}</header><div class="centered-bill">${bill}${ref}</div>${table}<div class="centered-summary">${summary}</div>${notes}`,
+ sidebar:`<div class="sidebar-layout"><aside class="invoice-sidebar">${issuer}${bill}${ref}${notes}</aside><main class="invoice-main">${meta}${table}${summary}</main></div>`,
+ editorial:`<header class="layout-head head-editorial"><div class="editorial-overline">${esc(t("documentType"))}</div>${meta}${issuer}</header><div class="editorial-client">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ letterhead:`<header class="layout-head head-letterhead">${issuer}<div class="letterhead-rule"></div>${meta}</header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${notes}${summary}</div>`,
+ columns:`<header class="layout-head head-columns">${issuer}${meta}</header><div class="two-column-content"><div>${bill}${ref}${notes}</div><div>${summary}</div></div>${table}`,
+ banner:`<header class="layout-head head-banner"><div class="banner-brand">${issuer}</div><div class="banner-meta">${meta}</div></header><div class="layout-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ bottom:`<header class="layout-head head-bottom">${issuer}${meta}</header><div class="layout-bill">${bill}${ref}</div>${table}<div class="bottom-total">${summary}</div>${notes}`,
+ asymmetric:`<header class="layout-head head-asymmetric"><div>${meta}</div><div>${issuer}</div></header><div class="asym-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ stacked:`<header class="layout-head head-stacked">${meta}</header><div class="stacked-issuer">${issuer}</div><div class="stacked-bill">${bill}${ref}</div>${table}<div class="layout-bottom">${summary}${notes}</div>`,
+ compact:`<header class="layout-head head-compact">${issuer}${meta}</header><div class="compact-info">${bill}${ref}</div>${table}<div class="compact-foot">${summary}${notes}</div>`
+ };
+ p.innerHTML=`${premiumPreview?`<div class="premium-preview-ribbon">PREMIUM PREVIEW · LOCKED — SUBSCRIBE TO USE</div>`:""}<div class="invoice-layout layout-${id}">${layouts[id]||layouts.modern}${footer}</div>`;
 }
 function saveDraft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshot()));const s=$("saveState");if(s)s.textContent="● Auto-saved"}catch{const s=$("saveState");if(s)s.textContent="● Storage full"}},220)}
 function applyData(d={}){
