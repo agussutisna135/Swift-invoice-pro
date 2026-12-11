@@ -385,3 +385,30 @@ img, canvas, svg, video { max-width: 100%; }
 .template[data-template]:nth-child(n+6){position:relative}
 .template.is-locked{opacity:.78}.template.is-locked::after{content:" 🔒 PREMIUM";font-size:.66em;font-weight:800;color:#6956cb;margin-left:5px}
 @media(max-width:420px){.premium-prices{grid-template-columns:1fr}}
+
+
+/* Mobile item editor: replace the wide spreadsheet row with readable cards. */
+.item-field{min-width:0}
+.item-label{display:none}
+.item-field input{width:100%;min-width:0}
+@media screen and (max-width:800px){
+  .items-scroll{overflow:visible;padding:0;width:100%;max-width:100%}
+  .items-head{display:none}
+  .item-row{
+    width:100%;min-width:0;max-width:100%;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px 10px;align-items:end;
+    padding:12px;margin:0 0 12px;
+    border:1px solid #e2e8f0;border-radius:12px;background:#fbfdff;
+  }
+  .item-field{display:block;min-width:0}
+  .item-field .item-label{display:block;margin:0 0 5px;font-size:10px;font-weight:750;color:#64748b;line-height:1.3}
+  .item-field input{width:100%;min-width:0;padding:10px 9px;font-size:13px;border-radius:8px}
+  .field-sku,.field-description{grid-column:1 / -1}
+  .field-amount .amount{display:flex;align-items:center;min-height:39px;padding:8px 9px;border:1px solid #e2e8f0;border-radius:8px;background:#f1f5f9;font-size:12px;font-weight:800;white-space:normal;overflow-wrap:anywhere;text-align:left}
+  .item-row .remove{width:100%;height:39px;align-self:end;font-size:19px;border:1px solid #fee2e2}
+}
+@media screen and (max-width:360px){
+  .item-row{gap:8px;padding:9px}
+  .item-field input{font-size:12px;padding:9px 7px}
+}

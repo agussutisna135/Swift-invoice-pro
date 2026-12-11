@@ -65,12 +65,12 @@ function snapshot(){const d={};FIELD_IDS.forEach(id=>d[id]=val(id));return {...d
 function renderItems(){
  const host=$("items");if(!host)return;
  host.innerHTML=items.map((x,i)=>`<div class="item-row" data-index="${i}">
- <input data-field="sku" aria-label="SKU" placeholder="SKU" value="${esc(x.sku)}">
- <input data-field="description" aria-label="Description" placeholder="Description" value="${esc(x.description)}">
- <input data-field="qty" aria-label="Quantity" type="number" min="0" step="any" value="${esc(x.qty)}">
- <input data-field="unit" aria-label="Unit" placeholder="pcs" value="${esc(x.unit)}">
- <input data-field="rate" aria-label="Rate" type="number" min="0" step="any" value="${esc(x.rate)}">
- <span class="amount">${money(n(x.qty)*n(x.rate))}</span>
+ <div class="item-field field-sku"><label class="item-label">${esc(t("sku"))}</label><input data-field="sku" aria-label="SKU" placeholder="SKU" value="${esc(x.sku)}"></div>
+ <div class="item-field field-description"><label class="item-label">${esc(t("description"))}</label><input data-field="description" aria-label="Description" placeholder="Description" value="${esc(x.description)}"></div>
+ <div class="item-field field-qty"><label class="item-label">${esc(t("quantity"))}</label><input data-field="qty" aria-label="Quantity" type="number" min="0" step="any" value="${esc(x.qty)}"></div>
+ <div class="item-field field-unit"><label class="item-label">${esc(t("unit"))}</label><input data-field="unit" aria-label="Unit" placeholder="pcs" value="${esc(x.unit)}"></div>
+ <div class="item-field field-rate"><label class="item-label">${esc(t("rate"))}</label><input data-field="rate" aria-label="Rate" type="number" min="0" step="any" value="${esc(x.rate)}"></div>
+ <div class="item-field field-amount"><label class="item-label">${esc(t("amount"))}</label><span class="amount">${money(n(x.qty)*n(x.rate))}</span></div>
  <button class="remove" type="button" data-remove="${i}" aria-label="Remove item">×</button></div>`).join("");
 }
 function renderPreview(){
