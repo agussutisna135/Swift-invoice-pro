@@ -1,56 +1,29 @@
-# Swift Invoice Pro — Global Edition
+# Swift Invoice Pro — Global Invoice Generator
 
-A static, browser-based invoice generator designed for GitHub Pages. The current version processes invoice data in the visitor’s browser and does not require an account.
+A browser-based invoice generator for freelancers, small businesses, and companies. The static invoice editor runs on GitHub Pages; recurring Premium subscriptions use a separate Cloudflare Worker and D1 database.
 
-## Current features
+## Website features
+- 11 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese, Traditional Chinese, and Russian.
+- 28 currency formatting options (not live exchange-rate conversion).
+- 25 invoice templates: 5 free and 20 Premium.
+- 12 business presets and 5 document types.
+- Business logo upload, signature canvas, line items, tax, percentage/fixed discount, notes, and payment details.
+- Automatic local draft saving, invoice history (up to 100), JSON backup export/import, and print-to-PDF.
+- Responsive layout and informational pages: About, Privacy, Terms, Contact.
 
-- 10 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese and Traditional Chinese.
-- 28 currency options (formatting only; no live currency conversion).
-- 25 invoice design templates.
-- 12 business presets.
-- Five document types: invoice, tax invoice, proforma invoice, receipt and estimate/quote.
-- Business logo upload and signature canvas.
-- Line items with SKU, description, quantity, unit and rate.
-- Tax, percentage/fixed discount, notes and payment details.
-- Automatic draft saving in browser storage.
-- Invoice history: save, open, duplicate and delete (up to 100 entries).
-- JSON backup export and import, including draft and invoice history.
-- Print dialog for saving documents as PDF without an app watermark.
-- Responsive layout, SEO content pages, privacy policy, terms and contact page.
-- Ad placement placeholders only; no AdSense account, approval or earnings are included.
+## Publish the website on GitHub Pages
+1. Upload the website files to the repository root. `index.html` must be at the root.
+2. Open **Settings → Pages** and select **Deploy from a branch**, branch `main`, folder `/ (root)`.
+3. Wait for deployment and open the exact GitHub Pages URL.
+4. Edit `contact.html` and replace the contact email placeholder with an email address you monitor.
+5. Edit `config.js` after the Cloudflare Worker has been deployed (see `DEPLOYMENT.md`).
 
-## Publish on GitHub Pages
+## Premium pricing
+- Monthly: Rp49,000, recurring monthly.
+- Yearly: Rp399,000, recurring every 12 months.
+- Free users can use the first 5 templates; Premium subscribers can use all 25.
 
-1. Create or open the GitHub repository that will host this site.
-2. Upload the contents of this folder to the repository root; `index.html` must be at the root.
-3. In GitHub, open **Settings → Pages** and select **Deploy from a branch**, branch `main`, folder `/ (root)`, then save.
-4. Confirm the exact published GitHub Pages URL. Add that URL as the canonical URL on each public page and populate `sitemap.xml` and the sitemap line in `robots.txt`.
-5. Replace the contact email placeholder in `contact.html` with an email address you control.
-6. Test all invoice workflows on mobile and desktop before promoting the website.
+## Important
+GitHub Pages cannot store secret API keys or receive secure payment webhooks. Never put the Xendit secret key in `config.js`, `app.js`, or any public GitHub file. Deploy `worker.js` separately to Cloudflare, bind D1 as `DB`, and store Xendit credentials as Worker secrets. Follow `DEPLOYMENT.md` and test with Xendit test mode before accepting real payments.
 
-## Google AdSense
-
-- Publish a complete, useful and working website before applying.
-- Apply using your own Google account and the exact published site URL.
-- Add the AdSense script and ad-unit code only after approval, using the exact code supplied by Google.
-- Replace `ads.txt` with the exact authorized-seller record supplied by Google. Do not publish a made-up publisher ID or the example record.
-- Keep ads away from invoice controls and never encourage clicks or click your own ads.
-- Follow current Google policies and applicable consent requirements for visitors in different regions.
-
-## Important limitations of this static version
-
-- Invoice data, profile details, logos, signatures, drafts and history are stored in the visitor’s browser/device only. There is no account system, server-side database or cross-device synchronization.
-- Export JSON backups regularly. Clearing browser storage can remove saved data.
-- Currency selection formats amounts; it does not convert exchange rates.
-- Tax rates, invoice requirements and legal formats vary by jurisdiction. Users must verify local requirements.
-- The print-to-PDF result depends on the browser and print settings.
-- AdSense approval, revenue, traffic, search rankings and domain ownership are not guaranteed.
-
-## Pre-publication checklist
-
-- [ ] Confirm the exact GitHub Pages URL and configure canonical URLs.
-- [ ] Populate `sitemap.xml` and `robots.txt` with that exact URL.
-- [ ] Replace the contact email placeholder with a monitored address.
-- [ ] Verify the favicon loads from `/favicon.svg`.
-- [ ] Test language switching, all 25 templates, currency formatting, line items, taxes, discounts, logo, signature, history, backup import/export and print-to-PDF.
-- [ ] Confirm no placeholder AdSense publisher ID or example ads.txt record is being presented as real.
+Invoice data, drafts, and history remain in each visitor's browser; there is no cloud account or cross-device sync. Premium access is confirmed by the Cloudflare Worker from Xendit subscription webhooks. Xendit must enable recurring-payment capability and eligible payment channels for the merchant account; not all QRIS, transfer, or e-wallet channels support automatic recurring charges.
