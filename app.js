@@ -73,6 +73,19 @@ function renderItems(){
  <div class="item-field field-amount"><label class="item-label">${esc(t("amount"))}</label><span class="amount">${money(n(x.qty)*n(x.rate))}</span></div>
  <button class="remove" type="button" data-remove="${i}" aria-label="Remove item">×</button></div>`).join("");
 }
+function fitInvoicePreview(){
+ const stage=document.getElementById("invoiceStage"),invoice=document.getElementById("invoicePreview");
+ if(!stage||!invoice)return;
+ const baseWidth=794,baseHeight=1123;
+ const available=Math.max(1,stage.clientWidth);
+ const scale=Math.min(1,available/baseWidth);
+ invoice.style.width=baseWidth+"px";
+ invoice.style.maxWidth="none";
+ invoice.style.minHeight=baseHeight+"px";
+ invoice.style.transformOrigin="top left";
+ invoice.style.transform=`scale(${scale})`;
+ stage.style.height=(baseHeight*scale)+"px";
+}
 function renderPreview(){
  const p=$("invoicePreview");if(!p)return;
  const totals=calc(),docKey=({"INVOICE":"docInvoice","TAX INVOICE":"docTax","PROFORMA INVOICE":"docProforma","RECEIPT":"docReceipt","ESTIMATE / QUOTE":"docEstimate"})[val("documentType")||"INVOICE"],doc=t(docKey||"docInvoice"),logo=logoData?`<img class="logo" src="${logoData}" alt="Business logo">`:"";
@@ -118,6 +131,7 @@ function renderPreview(){
  compact:`<header class="layout-head head-compact">${issuer}${meta}</header><div class="compact-info">${bill}${ref}</div>${table}<div class="compact-foot">${summary}${notes}</div>`
  };
  p.innerHTML=`${premiumPreview?`<div class="premium-preview-ribbon">PREMIUM PREVIEW · LOCKED — SUBSCRIBE TO USE</div>`:""}<div class="invoice-layout layout-${id}">${layouts[id]||layouts.modern}${footer}</div>`;
+ requestAnimationFrame(fitInvoicePreview);
 }
 function saveDraft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshot()));const s=$("saveState");if(s)s.textContent="● Auto-saved"}catch{const s=$("saveState");if(s)s.textContent="● Storage full"}},220)}
 function applyData(d={}){
@@ -154,11 +168,13 @@ function copyComputedStyles(source, target){
 function printPreviewExactly(){
  const source=$("invoicePreview");if(!source)return;
  document.getElementById("invoicePrintRoot")?.remove();
- // Clone the invoice markup only. Do not freeze mobile computed styles: they
- // force a narrow, stacked layout into the A4 print document.
+ // Print the same A4 design source used by the preview. Remove only the
+ // mobile scaling styles; the fixed-width invoice layout remains unchanged.
  const clone=source.cloneNode(true);
  clone.id="invoicePrintRoot";
  clone.removeAttribute("style");
+ clone.style.removeProperty("transform");
+ clone.style.removeProperty("transform-origin");
  document.body.appendChild(clone);
  const cleanup=()=>{clone.remove();window.removeEventListener("afterprint",cleanup)};
  window.addEventListener("afterprint",cleanup,{once:true});
