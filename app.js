@@ -77,14 +77,27 @@ function fitInvoicePreview(){
  const stage=document.getElementById("invoiceStage"),invoice=document.getElementById("invoicePreview");
  if(!stage||!invoice)return;
  const baseWidth=794,baseHeight=1123;
- const available=Math.max(1,stage.clientWidth);
+ const available=Math.max(1,stage.getBoundingClientRect().width||stage.clientWidth);
  const scale=Math.min(1,available/baseWidth);
+ invoice.style.position="absolute";
+ invoice.style.top="0";
+ invoice.style.left="0";
  invoice.style.width=baseWidth+"px";
+ invoice.style.minWidth=baseWidth+"px";
  invoice.style.maxWidth="none";
  invoice.style.minHeight=baseHeight+"px";
  invoice.style.transformOrigin="top left";
  invoice.style.transform=`scale(${scale})`;
  stage.style.height=(baseHeight*scale)+"px";
+}
+let invoiceFitObserver;
+function observeInvoiceStage(){
+ const stage=document.getElementById("invoiceStage");
+ if(!stage)return;
+ if(invoiceFitObserver)invoiceFitObserver.disconnect();
+ if("ResizeObserver" in window){invoiceFitObserver=new ResizeObserver(()=>requestAnimationFrame(fitInvoicePreview));invoiceFitObserver.observe(stage)}
+ window.addEventListener("resize",()=>requestAnimationFrame(fitInvoicePreview),{passive:true});
+ requestAnimationFrame(()=>requestAnimationFrame(fitInvoicePreview));
 }
 function renderPreview(){
  const p=$("invoicePreview");if(!p)return;
@@ -131,7 +144,7 @@ function renderPreview(){
  compact:`<header class="layout-head head-compact">${issuer}${meta}</header><div class="compact-info">${bill}${ref}</div>${table}<div class="compact-foot">${summary}${notes}</div>`
  };
  p.innerHTML=`${premiumPreview?`<div class="premium-preview-ribbon">PREMIUM PREVIEW · LOCKED — SUBSCRIBE TO USE</div>`:""}<div class="invoice-layout layout-${id}">${layouts[id]||layouts.modern}${footer}</div>`;
- requestAnimationFrame(fitInvoicePreview);
+ requestAnimationFrame(()=>requestAnimationFrame(fitInvoicePreview));
 }
 function saveDraft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshot()));const s=$("saveState");if(s)s.textContent="● Auto-saved"}catch{const s=$("saveState");if(s)s.textContent="● Storage full"}},220)}
 function applyData(d={}){
@@ -203,4 +216,5 @@ function bind(){
 }
 function init(){try{const savedLang=localStorage.getItem("swiftInvoiceProLanguage");if(savedLang&&$("language"))$("language").value=savedLang}catch{}let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null")}catch{}if(d)applyData(d);else{set("issueDate",today());set("currency","USD");items=[{sku:"",description:"",qty:1,unit:"pcs",rate:0}];renderItems();renderPreview()}refreshHistory();applyLanguage();bind();updateDiscountControl();setupSignature()}
 document.addEventListener("DOMContentLoaded",init);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observeInvoiceStage,{once:true});else observeInvoiceStage();
 })();
