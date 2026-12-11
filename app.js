@@ -50,7 +50,7 @@ function applyLanguage(){
  const itemHeads=document.querySelectorAll(".items-head span");["sku","description","quantity","unit","rate","amount"].forEach((k,i)=>{if(itemHeads[i])itemHeads[i].textContent=t(k)});
  renderPreview();
 }
-let items=[],logoData="",signatureData="",activeTemplate="modern",saveTimer=null;
+let items=[],logoData="",signatureData="",activeTemplate="modern",previewTemplate="modern",saveTimer=null;
 const lang=()=> $("language")?.value||"en";
 const msg=k=>(messages[lang()]||messages.en)[k]||messages.en[k];
 const val=id=>$(id)?.value??"";
@@ -78,17 +78,20 @@ function renderPreview(){
  const totals=calc(),docKey=({"INVOICE":"docInvoice","TAX INVOICE":"docTax","PROFORMA INVOICE":"docProforma","RECEIPT":"docReceipt","ESTIMATE / QUOTE":"docEstimate"})[val("documentType")||"INVOICE"],doc=t(docKey||"docInvoice"),logo=logoData?`<img class="logo" src="${logoData}" alt="Business logo">`:"";
  const rows=items.map(x=>`<tr><td class="invoice-sku">${esc(x.sku||"—")}</td><td class="invoice-description">${esc(x.description||"—")}</td><td>${esc(x.qty)}</td><td>${esc(x.unit)}</td><td>${money(n(x.rate))}</td><td>${money(n(x.qty)*n(x.rate))}</td></tr>`).join("");
  const rtl=lang()==="ar"?" rtl":"";
- p.className=`invoice ${TEMPLATES.includes(activeTemplate)?activeTemplate:"modern"}${rtl}`;
+ const displayTemplate=TEMPLATES.includes(previewTemplate)?previewTemplate:activeTemplate;
+ const premiumPreview=TEMPLATES.indexOf(displayTemplate)>=5&&!window.SwiftPremium?.hasAccess();
+ p.className=`invoice ${displayTemplate}${rtl}`;
  p.style.setProperty("--accent",val("accent")||"#2563eb");
  const billTitle=t("billTo"), refTitle=t("referenceLabel"), dateIssue=t("issueDate"), dateDue=t("dueDate");
- const layoutHeader = activeTemplate==="receipt" ? "receipt-header" : activeTemplate==="bold" ? "bold-header" : activeTemplate==="midnight" ? "luxury-header" : activeTemplate==="elegant" ? "serif-header" : "invoice-header";
+ const layoutHeader = displayTemplate==="receipt" ? "receipt-header" : displayTemplate==="bold" ? "bold-header" : displayTemplate==="midnight" ? "luxury-header" : displayTemplate==="elegant" ? "serif-header" : "invoice-header";
  p.innerHTML=`
+ ${premiumPreview?`<div class="premium-preview-ribbon">PREMIUM PREVIEW · LOCKED — SUBSCRIBE TO USE</div>`:""}
  <div class="${layoutHeader}">
   <div class="issuer">${logo}<div class="party">${esc(val("fromName")||t("yourBusiness"))}</div><div class="muted">${esc(val("fromAddress"))}</div><div class="muted">${esc(val("fromEmail"))}${val("fromPhone")?" · "+esc(val("fromPhone")):""}</div></div>
   <div class="docmeta"><div class="doc-kicker">${esc(t("documentType"))}</div><h1>${esc(doc)}</h1><b>${esc(val("invoiceNo")||"INV-0001")}</b><div class="muted">${esc(dateIssue)}: ${esc(dateText(val("issueDate")))}</div><div class="muted">${esc(dateDue)}: ${esc(dateText(val("dueDate")))}</div></div>
  </div>
  <div class="billrow"><div><div class="kicker">${esc(billTitle)}</div><div class="party">${esc(val("clientName")||t("clientName"))}</div><div class="muted">${esc(val("clientEmail"))}</div><div class="muted">${esc(val("clientAddress"))}</div></div><div class="reference-block">${val("reference")?`<div class="kicker">${esc(refTitle)}</div><div class="party">${esc(val("reference"))}</div>`:""}</div></div>
- <table class="invoice-items-table"><thead><tr><th>${esc(t("sku"))}</th><th>${esc(t("description"))}</th><th>${esc(t("quantity"))}</th><th>${esc(t("unit"))}</th><th>${esc(t("rate"))}</th><th>${esc(t("amount"))}</th></tr></thead><tbody>${rows||`<tr><td colspan="6">${esc(t("emptyItems"))}</td></tr>`}</tbody></table>
+ <div class="invoice-table-wrap"><table class="invoice-items-table"><thead><tr><th>${esc(t("sku"))}</th><th>${esc(t("description"))}</th><th>${esc(t("quantity"))}</th><th>${esc(t("unit"))}</th><th>${esc(t("rate"))}</th><th>${esc(t("amount"))}</th></tr></thead><tbody>${rows||`<tr><td colspan="6">${esc(t("emptyItems"))}</td></tr>`}</tbody></table></div>
  <div class="summary"><div class="sumrow"><span>${esc(t("subtotal"))}</span><b>${money(totals.subtotal)}</b></div>${totals.discountMode!=="none"&&totals.discountAmount>0?`<div class="sumrow"><span>${esc(t("discountLabel"))}${totals.discountMode==="percent"?` (${Math.min(100,n(val("discount")))}%)`:""}</span><b>− ${money(totals.discountAmount)}</b></div>`:""}<div class="sumrow"><span>${esc(t("taxLabel"))} (${n(val("tax"))}%)</span><b>${money(totals.taxAmount)}</b></div><div class="sumrow grand"><span>${esc(t("total"))}</span><b>${money(totals.total)}</b></div></div>
  ${val("notes")?`<div class="notes"><b>${esc(t("notesLabel"))}</b><p>${esc(val("notes"))}</p></div>`:""}
  ${val("payment")?`<div class="notes"><b>${esc(t("payment"))}</b><p>${esc(val("payment"))}</p></div>`:""}
@@ -100,8 +103,8 @@ function applyData(d={}){
  FIELD_IDS.forEach(id=>set(id,d[id]));
  if(!d.discountMode)set("discountMode",n(d.discount)>0?"percent":"none");
  items=Array.isArray(d.items)?d.items.map(x=>({sku:x.sku||"",description:x.description||"",qty:x.qty??1,unit:x.unit||"pcs",rate:x.rate??0})):[{sku:"",description:"",qty:1,unit:"pcs",rate:0}];
- logoData=d.logoData||"";signatureData=d.signatureData||"";activeTemplate=TEMPLATES.includes(d.template)?d.template:"modern";if(TEMPLATES.indexOf(activeTemplate)>=5&&!window.SwiftPremium?.hasAccess())activeTemplate="modern";
- document.querySelectorAll("[data-template]").forEach(b=>b.classList.toggle("active",b.dataset.template===activeTemplate));
+ logoData=d.logoData||"";signatureData=d.signatureData||"";activeTemplate=TEMPLATES.includes(d.template)?d.template:"modern";if(TEMPLATES.indexOf(activeTemplate)>=5&&!window.SwiftPremium?.hasAccess())activeTemplate="modern";previewTemplate=activeTemplate;
+ document.querySelectorAll("[data-template]").forEach(b=>b.classList.toggle("active",b.dataset.template===previewTemplate));
  renderItems();restoreSignature();renderPreview();
 }
 function history(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch{return []}}
@@ -118,7 +121,7 @@ function bind(){
  $("addItem")?.addEventListener("click",()=>{items.push({sku:"",description:"",qty:1,unit:"pcs",rate:0});renderItems();renderPreview();saveDraft()});
  $("items")?.addEventListener("input",e=>{const row=e.target.closest(".item-row");if(!row)return;const i=Number(row.dataset.index),key=e.target.dataset.field;if(!items[i]||!key)return;items[i][key]=e.target.value;const amount=row.querySelector(".amount");if(amount)amount.textContent=money(n(items[i].qty)*n(items[i].rate));renderPreview();saveDraft()});
  $("items")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;items.splice(Number(b.dataset.remove),1);renderItems();renderPreview();saveDraft()});
- document.querySelectorAll("[data-template]").forEach((b,i)=>{if(i>=5)b.classList.add("is-locked");b.addEventListener("click",()=>{if(i>=5&&!window.SwiftPremium?.hasAccess()){document.getElementById("premiumTitle")?.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("premiumStatus").textContent="This is a Premium template. Subscribe to unlock all 20 Premium designs.";return;}activeTemplate=b.dataset.template;document.querySelectorAll("[data-template]").forEach(x=>x.classList.toggle("active",x===b));renderPreview();saveDraft()})});
+ document.querySelectorAll("[data-template]").forEach((b,i)=>{if(i>=5)b.classList.add("is-locked");b.addEventListener("click",()=>{previewTemplate=b.dataset.template;document.querySelectorAll("[data-template]").forEach(x=>x.classList.toggle("active",x===b));if(i>=5&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Pratinjau Premium terbuka. Untuk menerapkan desain dan mengunduh PDF, silakan berlangganan Premium.";document.getElementById("premiumTitle")?.scrollIntoView({behavior:"smooth",block:"center"});renderPreview();return;}activeTemplate=b.dataset.template;renderPreview();saveDraft()})});
  $("newInvoiceBtn")?.addEventListener("click",()=>{if(!confirm(msg("confirmNew")))return;const keep={businessType:val("businessType"),currency:val("currency"),accent:val("accent"),fromName:val("fromName"),fromEmail:val("fromEmail"),fromAddress:val("fromAddress"),fromPhone:val("fromPhone")};applyData({...keep,documentType:"INVOICE",discountMode:"none",invoiceNo:"INV-"+Date.now().toString().slice(-6),issueDate:today(),dueDate:"",reference:"",discount:0,tax:0,notes:"",payment:"",items:[{sku:"",description:"",qty:1,unit:"pcs",rate:0}],template:activeTemplate});saveDraft()});
  $("saveInvoiceBtn")?.addEventListener("click",saveInvoice);
  $("loadInvoiceBtn")?.addEventListener("click",()=>{const x=selected();if(!x)return alert(msg("select"));applyData(x.data);saveDraft()});
@@ -129,7 +132,7 @@ function bind(){
  $("logoFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>2*1024*1024){alert(msg("logo"));e.target.value="";return}const r=new FileReader();r.onload=()=>{logoData=r.result;renderPreview();saveDraft()};r.readAsDataURL(f)});
  $("clearLogo")?.addEventListener("click",()=>{logoData="";if($("logoFile"))$("logoFile").value="";renderPreview();saveDraft()});
  $("clearSignature")?.addEventListener("click",()=>{signatureData="";const c=$("signature");c?.getContext("2d").clearRect(0,0,c.width,c.height);renderPreview();saveDraft()});
- $("printBtn")?.addEventListener("click",()=>{renderPreview();window.print()});
+ $("printBtn")?.addEventListener("click",()=>{if(TEMPLATES.indexOf(previewTemplate)>=5&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Desain ini hanya pratinjau. Berlangganan Premium untuk menerapkan desain dan mengunduh PDF.";document.getElementById("premiumTitle")?.scrollIntoView({behavior:"smooth",block:"center"});return;}renderPreview();window.focus();window.print()});
  $("year")&&($("year").textContent=new Date().getFullYear());
  $("language")?.addEventListener("change",()=>{try{localStorage.setItem("swiftInvoiceProLanguage",lang())}catch{}applyLanguage();saveDraft()});
 }
