@@ -386,37 +386,308 @@ img, canvas, svg, video { max-width: 100%; }
 .template.is-locked{opacity:.78}.template.is-locked::after{content:" 🔒 PREMIUM";font-size:.66em;font-weight:800;color:#6956cb;margin-left:5px}
 @media(max-width:420px){.premium-prices{grid-template-columns:1fr}}
 
+/* ==========================================================
+   SWIFT INVOICE PRO — 25 DISTINCT INVOICE DESIGN SYSTEM
+   Shared markup; each template has its own visual language.
+   ========================================================== */
+.invoice{position:relative;overflow:hidden;isolation:isolate}
+.invoice .invoice-header,.invoice .billrow,.invoice table,.invoice .summary,.invoice .notes,.invoice .sign,.invoice .invoice-footer{position:relative;z-index:1}
+.invoice .invoice-footer{margin-top:30px;padding-top:12px;border-top:1px solid #e5e7eb;color:#64748b;font-size:10px}
+.invoice .invoice-items-table{table-layout:fixed;width:100%}
+.invoice .invoice-items-table th:first-child,.invoice .invoice-items-table td:first-child{width:13%;text-align:left}
+.invoice .invoice-items-table th:nth-child(2),.invoice .invoice-items-table td:nth-child(2){width:31%;text-align:left}
+.invoice .invoice-items-table th:nth-child(3),.invoice .invoice-items-table td:nth-child(3){width:9%}
+.invoice .invoice-items-table th:nth-child(4),.invoice .invoice-items-table td:nth-child(4){width:10%}
+.invoice .invoice-items-table th:nth-child(5),.invoice .invoice-items-table td:nth-child(5){width:17%}
+.invoice .invoice-items-table th:nth-child(6),.invoice .invoice-items-table td:nth-child(6){width:20%}
+.invoice .invoice-items-table td{overflow-wrap:anywhere}
+.invoice .invoice-items-table th{letter-spacing:.04em;text-transform:uppercase;font-size:9px}
+.invoice .invoice-items-table td.invoice-sku{font-size:10px;color:#64748b;font-weight:700}
 
-/* Mobile item editor: replace the wide spreadsheet row with readable cards. */
-.item-field{min-width:0}
-.item-label{display:none}
-.item-field input{width:100%;min-width:0}
-@media screen and (max-width:800px){
-  .items-scroll{overflow:visible;padding:0;width:100%;max-width:100%}
-  .items-head{display:none}
-  .item-row{
-    width:100%;min-width:0;max-width:100%;
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:9px 10px;align-items:end;
-    padding:12px;margin:0 0 12px;
-    border:1px solid #e2e8f0;border-radius:12px;background:#fbfdff;
-  }
-  .item-field{display:block;min-width:0}
-  .item-field .item-label{display:block;margin:0 0 5px;font-size:10px;font-weight:750;color:#64748b;line-height:1.3}
-  .item-field input{width:100%;min-width:0;padding:10px 9px;font-size:13px;border-radius:8px}
-  .field-sku,.field-description{grid-column:1 / -1}
-  .field-amount .amount{display:flex;align-items:center;min-height:39px;padding:8px 9px;border:1px solid #e2e8f0;border-radius:8px;background:#f1f5f9;font-size:12px;font-weight:800;white-space:normal;overflow-wrap:anywhere;text-align:left}
-  .item-row .remove{width:100%;height:39px;align-self:end;font-size:19px;border:1px solid #fee2e2}
-}
-@media screen and (max-width:360px){
-  .item-row{gap:8px;padding:9px}
-  .item-field input{font-size:12px;padding:9px 7px}
-}
+/* 01 Modern Accent — clean blue identity with corner accents */
+.invoice.modern{border:1px solid #dbeafe;border-radius:4px;padding:54px 58px}
+.invoice.modern:before{content:"";position:absolute;z-index:0;right:-65px;top:-70px;width:260px;height:150px;background:linear-gradient(135deg,#dbeafe,#2563eb);transform:rotate(28deg);opacity:.18}
+.invoice.modern:after{content:"";position:absolute;z-index:0;left:-70px;bottom:-92px;width:260px;height:145px;background:#2563eb;transform:rotate(-18deg);opacity:.08}
+.invoice.modern .invoice-header{border-bottom:3px solid #2563eb;padding-bottom:24px}
+.invoice.modern .invoice-items-table th{background:#eaf2ff;color:#174ea6}
+.invoice.modern .grand{background:#1d4ed8;color:#fff;border:0;border-radius:3px;padding:10px 12px}
 
-/* Invoice output: SKU and description are distinct printable columns. */
-.invoice-items-table{width:100%;table-layout:auto;border-collapse:collapse}
-.invoice-items-table th:first-child,.invoice-items-table td:first-child{width:13%;min-width:58px}
-.invoice-items-table th:nth-child(2),.invoice-items-table td:nth-child(2){width:32%;min-width:100px}
-.invoice-items-table .invoice-sku{overflow-wrap:anywhere}
-.invoice-items-table .invoice-description{overflow-wrap:anywhere}
-@media print{.invoice-items-table{width:100%;table-layout:fixed}.invoice-items-table th,.invoice-items-table td{overflow-wrap:anywhere}}
+/* 02 Classic Corporate — traditional double-rule stationery */
+.invoice.classic{border:1px solid #9ca3af;border-radius:0;padding:50px 54px;font-family:Georgia,"Times New Roman",serif}
+.invoice.classic .invoice-header{border-bottom:4px double #334155;padding-bottom:23px}
+.invoice.classic h1{font-family:Georgia,serif;letter-spacing:2px;color:#172033}
+.invoice.classic .kicker{color:#475569}
+.invoice.classic .invoice-items-table th{background:#e9edf2;color:#263449;border-top:1px solid #334155;border-bottom:1px solid #334155}
+.invoice.classic .invoice-items-table td{border-bottom:1px solid #d7dce3}
+.invoice.classic .grand{border-top:3px double #334155;color:#172033}
+
+/* 03 Minimalist Clean — whitespace and hairline separators */
+.invoice.minimal{border:0;border-top:6px solid #64748b;border-radius:0;box-shadow:none;padding:58px 62px}
+.invoice.minimal .invoice-header{border:0;padding-bottom:35px}
+.invoice.minimal h1{font-size:36px;font-weight:500;letter-spacing:-1.5px;color:#111827}
+.invoice.minimal .kicker{letter-spacing:2px;color:#6b7280}
+.invoice.minimal .invoice-items-table th{background:#fff;color:#6b7280;border-bottom:1px solid #9ca3af;padding:13px 8px}
+.invoice.minimal .invoice-items-table td{border-bottom:1px solid #edf0f3;padding:14px 8px}
+.invoice.minimal .summary{border-top:1px solid #d1d5db;padding-top:12px}
+.invoice.minimal .grand{border-top:1px solid #111827;color:#111827;font-size:19px}
+
+/* 04 Bold Executive — strong navy masthead and high contrast */
+.invoice.bold{border-radius:2px;padding:54px 58px;border:1px solid #172554}
+.invoice.bold .invoice-header{background:#102b55;margin:-54px -58px 28px;padding:38px 58px 30px;border:0;border-bottom:7px solid #d6a84f}
+.invoice.bold .invoice-header .party,.invoice.bold .invoice-header .muted{color:#e5edf9}
+.invoice.bold .invoice-header h1{color:#fff;font-size:38px;font-weight:900;letter-spacing:1px}
+.invoice.bold .invoice-items-table th{background:#102b55;color:#fff}
+.invoice.bold .grand{background:#d6a84f;color:#14213d;border:0;padding:11px 13px}
+
+/* 05 Compact Receipt — narrow thermal receipt format */
+.invoice.receipt{max-width:500px;padding:32px 34px;border:1px dashed #9ca3af;border-radius:0;font-family:"Courier New",monospace;background:#fff}
+.invoice.receipt .invoice-header{display:block;text-align:center;border-bottom:1px dashed #64748b;padding-bottom:16px}
+.invoice.receipt .issuer,.invoice.receipt .docmeta{text-align:center}
+.invoice.receipt .docmeta{margin-top:16px}
+.invoice.receipt h1{font-size:25px;letter-spacing:2px;color:#111827}
+.invoice.receipt .billrow{display:block;padding:18px 0;border-bottom:1px dashed #9ca3af}
+.invoice.receipt .invoice-items-table th{background:#f3f4f6;color:#111827;border-top:1px dashed #6b7280;border-bottom:1px dashed #6b7280}
+.invoice.receipt .invoice-items-table td{padding:8px 5px;font-size:10px}
+.invoice.receipt .summary{width:100%;margin-top:15px}
+.invoice.receipt .grand{border-top:1px dashed #111827;color:#111827;font-size:16px}
+
+/* 06 Elegant Serif — cream paper, gold rules, editorial serif */
+.invoice.elegant{background:#fffdf8;border:1px solid #d8c7a1;border-radius:2px;padding:56px 60px;font-family:Georgia,"Times New Roman",serif}
+.invoice.elegant:before{content:"";position:absolute;inset:12px;border:1px solid #eadfc8;pointer-events:none;z-index:0}
+.invoice.elegant .invoice-header{border-bottom:1px solid #b89a62;padding-bottom:24px}
+.invoice.elegant h1{color:#7b5b2b;font-family:Georgia,serif;font-weight:400;letter-spacing:3px}
+.invoice.elegant .kicker{color:#9a7b4f}
+.invoice.elegant .invoice-items-table th{background:#f3ecdf;color:#6d5432}
+.invoice.elegant .grand{color:#795b2d;border-top:1px solid #b89a62}
+
+/* 07 Corporate Blue — formal blue header band */
+.invoice.corporate{border:1px solid #c7d9eb;border-top:9px solid #123d68;border-radius:3px;padding:48px 54px}
+.invoice.corporate .invoice-header{border-bottom:1px solid #c7d9eb;padding-bottom:24px}
+.invoice.corporate h1,.invoice.corporate .grand{color:#123d68}
+.invoice.corporate .invoice-items-table th{background:#e5eef7;color:#123d68;border-bottom:2px solid #8eabc8}
+.invoice.corporate .billrow>div:first-child{border-left:4px solid #1f5b91;padding-left:14px}
+
+/* 08 Emerald Fresh — fresh green business identity */
+.invoice.emerald{border:1px solid #c9e7d8;border-top:8px solid #16845b;border-radius:10px;padding:50px 56px}
+.invoice.emerald .invoice-header{border-bottom:1px solid #b9dfcb}
+.invoice.emerald h1,.invoice.emerald .grand{color:#08734c}
+.invoice.emerald .invoice-items-table th{background:#e8f6ee;color:#126b4b}
+.invoice.emerald .grand{background:#e4f5eb;border:0;padding:10px 12px;border-radius:8px}
+.invoice.emerald .invoice-footer{border-color:#c9e7d8}
+
+/* 09 Rose Premium — blush paper and rose accents */
+.invoice.rose{background:#fffafb;border:1px solid #f0cbd6;border-top:8px solid #c45b7b;border-radius:8px;padding:50px 56px}
+.invoice.rose .invoice-header{border-bottom:1px solid #edc7d2}
+.invoice.rose h1,.invoice.rose .grand{color:#ad4267}
+.invoice.rose .invoice-items-table th{background:#fbeaf0;color:#9d3f60}
+.invoice.rose .billrow>div{background:#fff3f6;padding:13px;border-radius:7px}
+.invoice.rose .grand{border-top:2px solid #c45b7b}
+
+/* 10 Midnight Luxe — dark luxury paper with gold type */
+.invoice.midnight{background:#111827;color:#e5e7eb;border:1px solid #b58b45;border-radius:4px;padding:52px 56px}
+.invoice.midnight .invoice-header{border-bottom:1px solid #9b783d}
+.invoice.midnight h1,.invoice.midnight .grand{color:#e6c47b}
+.invoice.midnight .muted,.invoice.midnight .kicker,.invoice.midnight .invoice-sku{color:#b9c0cc}
+.invoice.midnight .invoice-items-table th{background:#263247;color:#f3d99a;border-bottom:1px solid #9b783d}
+.invoice.midnight .invoice-items-table td{border-color:#344154;color:#e5e7eb}
+.invoice.midnight .billrow>div{border-color:#344154}
+.invoice.midnight .grand{border-top:1px solid #b58b45}
+.invoice.midnight .invoice-footer{color:#c4cbd5;border-color:#344154}
+
+/* 11 Cobalt Edge — angular cobalt blocks */
+.invoice.cobalt{border:1px solid #b9d4f7;border-radius:0;padding:52px 56px}
+.invoice.cobalt:before{content:"";position:absolute;right:0;top:0;border-top:100px solid #1769c2;border-left:100px solid transparent;opacity:.16}
+.invoice.cobalt .invoice-header{border-bottom:3px solid #1769c2}
+.invoice.cobalt h1,.invoice.cobalt .grand{color:#1558a6}
+.invoice.cobalt .invoice-items-table th{background:#e8f2ff;color:#124b8b;border-bottom:2px solid #1769c2}
+.invoice.cobalt .grand{background:#1769c2;color:#fff;border:0;padding:10px 12px}
+
+/* 12 Copper Classic — warm copper and parchment */
+.invoice.copper{background:#fffaf5;border:1px solid #dfc1a6;border-radius:3px;padding:52px 56px}
+.invoice.copper .invoice-header{border-bottom:3px solid #a96536}
+.invoice.copper h1,.invoice.copper .grand{color:#9b552d}
+.invoice.copper .invoice-items-table th{background:#f4e7dc;color:#7c472b}
+.invoice.copper .billrow>div:first-child{border-left:3px solid #b87548;padding-left:13px}
+.invoice.copper .grand{border-top:2px solid #b87548}
+
+/* 13 Violet Studio — creative violet identity */
+.invoice.violet{border:1px solid #d8ccf5;border-radius:12px;padding:50px 56px;background:#fdfcff}
+.invoice.violet .invoice-header{border:0;border-bottom:2px solid #7652c8;padding-bottom:24px}
+.invoice.violet h1,.invoice.violet .grand{color:#6944b5}
+.invoice.violet .invoice-items-table th{background:#f0eafd;color:#5d3aab}
+.invoice.violet .billrow>div{background:#f7f3ff;border-radius:10px;padding:13px}
+.invoice.violet .grand{background:#6944b5;color:#fff;border:0;padding:10px 12px;border-radius:7px}
+
+/* 14 Warm Sand — natural neutral palette */
+.invoice.sand{background:#fbf8f1;border:1px solid #e7ddc9;border-radius:3px;padding:54px 58px;color:#403a31}
+.invoice.sand .invoice-header{border-bottom:1px solid #c9b99d}
+.invoice.sand h1,.invoice.sand .grand{color:#806744}
+.invoice.sand .invoice-items-table th{background:#eee7da;color:#65543e}
+.invoice.sand .kicker{color:#8c795d}
+.invoice.sand .grand{border-top:2px solid #b5a080}
+
+/* 15 Monochrome — strict black, white and gray */
+.invoice.mono{background:#fff;border:2px solid #111;border-radius:0;padding:50px 54px;color:#111}
+.invoice.mono .invoice-header{border-bottom:4px solid #111}
+.invoice.mono h1,.invoice.mono .grand{color:#111}
+.invoice.mono .muted,.invoice.mono .kicker{color:#555}
+.invoice.mono .invoice-items-table th{background:#111;color:#fff}
+.invoice.mono .invoice-items-table td{border-bottom:1px solid #999}
+.invoice.mono .grand{border-top:3px solid #111}
+
+/* 16 Centered Layout — centered identity and balanced alignment */
+.invoice.centered{border:1px solid #d9e2ec;border-radius:6px;padding:56px 58px;text-align:center}
+.invoice.centered .invoice-header{display:block;text-align:center;border-bottom:2px solid var(--accent);padding-bottom:25px}
+.invoice.centered .issuer,.invoice.centered .docmeta,.invoice.centered .reference-block{text-align:center}
+.invoice.centered .logo{display:block;margin:0 auto 12px}
+.invoice.centered .docmeta{margin-top:18px}
+.invoice.centered .billrow{grid-template-columns:1fr 1fr;text-align:left;border-bottom:1px solid #e5e7eb}
+.invoice.centered .invoice-items-table th{text-align:center;background:#f2f5f9}
+.invoice.centered .summary{margin:22px auto 0;text-align:left}
+.invoice.centered .invoice-footer{text-align:center}
+
+/* 17 Sidebar Layout — permanent vertical brand rail */
+.invoice.sidebar{padding-left:205px;border:1px solid #d7e0eb;border-radius:4px}
+.invoice.sidebar .invoice-header{display:block;position:relative;border:0;padding:0}
+.invoice.sidebar .issuer{position:absolute;left:-205px;top:-54px;bottom:-700px;width:165px;padding:38px 18px;background:#122c50;color:#fff}
+.invoice.sidebar .issuer .party,.invoice.sidebar .issuer .muted{color:#fff}
+.invoice.sidebar .docmeta{text-align:left;border-bottom:2px solid #2e6da4;padding-bottom:20px}
+.invoice.sidebar h1{color:#1c5a91}
+.invoice.sidebar .billrow{padding-top:25px}
+.invoice.sidebar .invoice-items-table th{background:#eaf1f8;color:#183e65}
+.invoice.sidebar .summary{margin-left:0}
+.invoice.sidebar .invoice-footer{text-align:left}
+
+/* 18 Editorial Layout — oversized title, magazine rhythm */
+.invoice.editorial{padding:54px 60px;border:0;border-left:8px solid #182b48;border-radius:0}
+.invoice.editorial .invoice-header{display:flex;flex-direction:column-reverse;align-items:flex-start;border:0;padding-bottom:12px}
+.invoice.editorial .docmeta{text-align:left;width:100%;border-bottom:1px solid #182b48;padding-bottom:18px}
+.invoice.editorial .docmeta h1{font-size:50px;letter-spacing:-2.5px;color:#182b48}
+.invoice.editorial .issuer{padding-top:18px}
+.invoice.editorial .billrow{grid-template-columns:1.4fr .6fr;border-bottom:1px solid #d8dee8}
+.invoice.editorial .invoice-items-table th{background:#182b48;color:#fff}
+.invoice.editorial .summary{width:100%;max-width:none;border-top:1px solid #182b48;padding-top:12px}
+.invoice.editorial .grand{font-size:21px}
+
+/* 19 Letterhead Layout — branded stationery and address block */
+.invoice.letterhead{border:1px solid #d7e1eb;border-radius:0;padding:50px 56px}
+.invoice.letterhead .invoice-header{display:flex;align-items:center;border-bottom:5px double #1e4d78;padding-bottom:20px}
+.invoice.letterhead .issuer{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.invoice.letterhead .issuer .logo{grid-row:span 3;margin:0}
+.invoice.letterhead .docmeta{text-align:right}
+.invoice.letterhead h1{color:#1e4d78;font-size:29px}
+.invoice.letterhead .billrow{display:block;padding:22px 0}
+.invoice.letterhead .reference-block{margin-top:14px;padding-top:10px;border-top:1px solid #dbe3ec}
+.invoice.letterhead .invoice-items-table th{background:#eaf0f6;color:#1e4d78}
+.invoice.letterhead .invoice-footer{text-align:left}
+
+/* 20 Two-Column Layout — separated client and reference panels */
+.invoice.columns{border:1px solid #dbe4ee;border-radius:8px;padding:48px 52px}
+.invoice.columns .billrow{grid-template-columns:1fr 1fr;gap:0;padding:0;margin:25px 0}
+.invoice.columns .billrow>div{padding:18px 20px;background:#f1f5f9}
+.invoice.columns .billrow>div+div{border-left:3px solid #fff}
+.invoice.columns .invoice-items-table th{background:#e8eef6;color:#344b68}
+.invoice.columns table{margin-top:25px}
+.invoice.columns .summary{margin-left:0;width:100%;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.invoice.columns .sumrow{display:block;border:1px solid #e2e8f0;padding:10px;background:#fff}
+.invoice.columns .sumrow b{display:block;margin-top:5px}
+.invoice.columns .grand{background:#e8f1ff;border-color:#4778b8;color:#1e4d80}
+
+/* 21 Banner Layout — full-width brand banner */
+.invoice.banner{padding:54px 58px;border:1px solid #dbe4ef;border-radius:5px}
+.invoice.banner .invoice-header{display:block;background:linear-gradient(110deg,#123c69,#2878bd);color:#fff;margin:-54px -58px 25px;padding:32px 58px;border:0}
+.invoice.banner .invoice-header .issuer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.invoice.banner .invoice-header .logo{margin:0}
+.invoice.banner .invoice-header .docmeta{text-align:left;margin-top:18px;border-top:1px solid #ffffff66;padding-top:15px}
+.invoice.banner .invoice-header h1,.invoice.banner .invoice-header .muted,.invoice.banner .invoice-header .party{color:#fff}
+.invoice.banner .billrow{padding-top:8px}
+.invoice.banner .invoice-items-table th{background:#e9f1f9;color:#153f68}
+.invoice.banner .summary{background:#f1f5f9;padding:14px 18px;border-radius:5px}
+.invoice.banner .grand{border-color:#1e5c92}
+
+/* 22 Bottom Summary — full-width closing amount block */
+.invoice.bottom{display:flex;flex-direction:column;padding:50px 56px;border:1px solid #d9e1ea}
+.invoice.bottom .invoice-header{order:0;border-bottom:1px solid #64748b}
+.invoice.bottom .billrow{order:1}
+.invoice.bottom table{order:2}
+.invoice.bottom .notes{order:3}
+.invoice.bottom .sign{order:4}
+.invoice.bottom .summary{order:5;width:100%;max-width:none;margin:20px 0 0;padding:20px 24px;background:#172b49;color:#fff;border-top:5px solid #d5ad5c}
+.invoice.bottom .summary .grand{color:#f5d68e;border-color:#d5ad5c}
+.invoice.bottom .invoice-footer{order:6}
+
+/* 23 Asymmetric Layout — offset metadata panel */
+.invoice.asymmetric{padding:50px 56px;border:1px solid #d7e1ec;border-radius:3px}
+.invoice.asymmetric .invoice-header{display:grid;grid-template-columns:1.5fr .8fr;align-items:end;border:0;padding-bottom:12px}
+.invoice.asymmetric .docmeta{text-align:left;background:#edf3f9;padding:18px;border-left:6px solid #1e5b91}
+.invoice.asymmetric .docmeta h1{font-size:35px;color:#174b78}
+.invoice.asymmetric .billrow{grid-template-columns:1.6fr .4fr;align-items:start}
+.invoice.asymmetric .reference-block{border-left:3px solid #1e5b91;padding-left:12px}
+.invoice.asymmetric .invoice-items-table th{background:#174b78;color:#fff}
+.invoice.asymmetric .summary{margin-left:0;width:65%;max-width:none}
+.invoice.asymmetric .grand{font-size:20px}
+
+/* 24 Stacked Layout — vertical information cards */
+.invoice.stacked{padding:48px 54px;border:1px solid #dce4ed;border-radius:8px}
+.invoice.stacked .invoice-header{display:flex;flex-direction:column;gap:16px}
+.invoice.stacked .docmeta{text-align:left;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding-top:12px;border-top:2px solid #2874b5}
+.invoice.stacked .docmeta h1{grid-column:1/-1;color:#1b578c}
+.invoice.stacked .billrow{display:flex;flex-direction:column;gap:14px}
+.invoice.stacked .billrow>div{padding:12px 15px;background:#f2f6fa;border-left:5px solid #2874b5}
+.invoice.stacked .invoice-items-table th{background:#e6eef7;color:#1b578c}
+.invoice.stacked .summary{width:100%;max-width:none;margin:16px 0}
+.invoice.stacked .invoice-footer{text-align:left}
+
+/* 25 Compact Grid — dense but orderly business grid */
+.invoice.compact{padding:36px 38px;min-height:0;border:1px solid #cbd5e1;border-radius:3px}
+.invoice.compact .invoice-header{display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:2px solid #475569;padding-bottom:12px}
+.invoice.compact .docmeta{text-align:right;min-width:150px}
+.invoice.compact .docmeta h1{font-size:23px;color:#26384d}
+.invoice.compact .billrow{padding:14px 0;gap:12px}
+.invoice.compact .invoice-items-table{font-size:10px}
+.invoice.compact .invoice-items-table th,.invoice.compact .invoice-items-table td{padding:7px 5px;font-size:9px}
+.invoice.compact .invoice-items-table th{background:#e9edf2;color:#334155}
+.invoice.compact .summary{width:230px}
+.invoice.compact .notes,.invoice.compact .sign{margin-top:16px}
+.invoice.compact .invoice-footer{margin-top:18px}
+
+/* Responsive invoice sheet: keep all six columns readable in preview and PDF. */
+@media(max-width:600px){
+ .invoice{padding:26px 18px;min-height:0;overflow:visible}
+ .invoice .invoice-header{gap:12px}
+ .invoice h1{font-size:24px;letter-spacing:0}
+ .invoice .billrow{gap:12px;padding:18px 0}
+ .invoice .invoice-items-table{table-layout:fixed}
+ .invoice .invoice-items-table th,.invoice .invoice-items-table td{padding:7px 3px;font-size:8px;overflow-wrap:anywhere}
+ .invoice .invoice-items-table th:first-child,.invoice .invoice-items-table td:first-child{width:13%}
+ .invoice .invoice-items-table th:nth-child(2),.invoice .invoice-items-table td:nth-child(2){width:29%}
+ .invoice .invoice-items-table th:nth-child(3),.invoice .invoice-items-table td:nth-child(3){width:9%}
+ .invoice .invoice-items-table th:nth-child(4),.invoice .invoice-items-table td:nth-child(4){width:10%}
+ .invoice .invoice-items-table th:nth-child(5),.invoice .invoice-items-table td:nth-child(5){width:18%}
+ .invoice .invoice-items-table th:nth-child(6),.invoice .invoice-items-table td:nth-child(6){width:21%}
+ .invoice .summary{max-width:100%;width:100%}
+ .invoice.sidebar{padding-left:18px}
+ .invoice.sidebar .issuer{position:static;width:auto;margin:-26px -18px 18px;padding:18px}
+ .invoice.banner .invoice-header,.invoice.bold .invoice-header{margin:-26px -18px 20px;padding:22px 18px}
+ .invoice.asymmetric .invoice-header{grid-template-columns:1fr}
+ .invoice.asymmetric .docmeta{text-align:left}
+ .invoice.asymmetric .summary{width:100%}
+ .invoice.columns .summary{grid-template-columns:1fr 1fr}
+ .invoice.letterhead .invoice-header{align-items:flex-start;flex-direction:column}
+ .invoice.letterhead .issuer{grid-template-columns:1fr}
+ .invoice.letterhead .issuer .logo{grid-row:auto}
+ .invoice.editorial .docmeta h1{font-size:34px}
+ .invoice.centered .billrow{grid-template-columns:1fr}
+ .invoice.receipt{max-width:100%;padding:22px 15px}
+ .invoice.compact{padding:22px 16px}
+ .invoice.compact .invoice-header{grid-template-columns:1fr}
+ .invoice.compact .docmeta{text-align:left}
+}
+@media print{
+ .invoice{overflow:visible;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .invoice .invoice-items-table{table-layout:fixed}
+ .invoice .invoice-items-table th,.invoice .invoice-items-table td{font-size:9px;padding:8px 5px}
+ .invoice.midnight,.invoice.bold .invoice-header,.invoice.banner .invoice-header,.invoice.bottom .summary{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* Item editor labels are supplied by the column header on wide screens. */
+.item-row .item-label{display:none}
