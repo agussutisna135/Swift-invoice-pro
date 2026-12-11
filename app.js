@@ -137,6 +137,41 @@ function importBackup(file){const r=new FileReader();r.onload=()=>{try{const d=J
 function restoreSignature(){const c=$("signature");if(!c)return;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);if(signatureData){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,c.width,c.height);im.src=signatureData}}
 function setupSignature(){const c=$("signature");if(!c)return;const ctx=c.getContext("2d");ctx.lineWidth=2.4;ctx.lineCap="round";ctx.strokeStyle="#172554";let drawing=false;const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};c.addEventListener("pointerdown",e=>{drawing=true;c.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});c.addEventListener("pointermove",e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});const stop=()=>{if(!drawing)return;drawing=false;signatureData=c.toDataURL("image/png");renderPreview();saveDraft()};c.addEventListener("pointerup",stop);c.addEventListener("pointercancel",stop)}
 function updateDiscountControl(){const mode=val("discountMode")||"none",wrap=document.querySelector(".discount-control"),input=$("discount");if(wrap)wrap.classList.toggle("discount-disabled",mode==="none");if(input){input.disabled=mode==="none";input.placeholder=mode==="fixed"?money(0):"0";const label=wrap?.querySelector('label[for="discount"]');if(label)label.textContent=mode==="fixed"?t("discountValueLabel"):t("discountValueLabel")}}
+function copyComputedStyles(source, target){
+ const cs=getComputedStyle(source);
+ for(let i=0;i<cs.length;i++){const prop=cs[i];target.style.setProperty(prop,cs.getPropertyValue(prop),"important");}
+ const sourceChildren=Array.from(source.children),targetChildren=Array.from(target.children);
+ sourceChildren.forEach((child,index)=>{if(targetChildren[index])copyComputedStyles(child,targetChildren[index]);});
+ ["::before","::after"].forEach(pseudo=>{
+  const ps=getComputedStyle(source,pseudo),content=ps.getPropertyValue("content");
+  if(!content||content==="none"||content==="normal")return;
+  const marker=document.createElement("span");
+  marker.setAttribute("aria-hidden","true");
+  for(let i=0;i<ps.length;i++){const prop=ps[i];marker.style.setProperty(prop,ps.getPropertyValue(prop),"important");}
+  if(pseudo==="::before")target.insertBefore(marker,target.firstChild);else target.appendChild(marker);
+ });
+}
+function printPreviewExactly(){
+ const source=$("invoicePreview");if(!source)return;
+ document.getElementById("invoicePrintRoot")?.remove();
+ const rect=source.getBoundingClientRect(),clone=source.cloneNode(true);
+ clone.id="invoicePrintRoot";
+ copyComputedStyles(source,clone);
+ clone.style.setProperty("position","relative","important");
+ clone.style.setProperty("display","block","important");
+ clone.style.setProperty("width",`${rect.width}px`,"important");
+ clone.style.setProperty("max-width","none","important");
+ clone.style.setProperty("min-width","0","important");
+ clone.style.setProperty("height",`${rect.height}px`,"important");
+ clone.style.setProperty("min-height",`${rect.height}px`,"important");
+ clone.style.setProperty("margin","0 auto","important");
+ clone.style.setProperty("transform","none","important");
+ document.body.appendChild(clone);
+ const cleanup=()=>{clone.remove();window.removeEventListener("afterprint",cleanup)};
+ window.addEventListener("afterprint",cleanup,{once:true});
+ window.focus();window.print();
+ setTimeout(()=>{if(clone.isConnected)cleanup()},60000);
+}
 function bind(){
  FIELD_IDS.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",()=>{renderPreview();saveDraft();updateDiscountControl()});el.addEventListener("change",()=>{renderPreview();saveDraft();updateDiscountControl()})}});
  $("addItem")?.addEventListener("click",()=>{items.push({sku:"",description:"",qty:1,unit:"pcs",rate:0});renderItems();renderPreview();saveDraft()});
@@ -153,7 +188,7 @@ function bind(){
  $("logoFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>2*1024*1024){alert(msg("logo"));e.target.value="";return}const r=new FileReader();r.onload=()=>{logoData=r.result;renderPreview();saveDraft()};r.readAsDataURL(f)});
  $("clearLogo")?.addEventListener("click",()=>{logoData="";if($("logoFile"))$("logoFile").value="";renderPreview();saveDraft()});
  $("clearSignature")?.addEventListener("click",()=>{signatureData="";const c=$("signature");c?.getContext("2d").clearRect(0,0,c.width,c.height);renderPreview();saveDraft()});
- $("printBtn")?.addEventListener("click",()=>{if(TEMPLATES.indexOf(previewTemplate)>=5&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Unduh PDF dengan desain Premium memerlukan langganan aktif. Pilih paket bulanan atau tahunan untuk membuka akses.";const panel=document.querySelector(".premium-panel");panel?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('.premium-buy[data-plan="monthly"]')?.focus({preventScroll:true});return;}renderPreview();window.focus();window.print()});
+ $("printBtn")?.addEventListener("click",()=>{if(TEMPLATES.indexOf(previewTemplate)>=5&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Unduh PDF dengan desain Premium memerlukan langganan aktif. Pilih paket bulanan atau tahunan untuk membuka akses.";const panel=document.querySelector(".premium-panel");panel?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('.premium-buy[data-plan="monthly"]')?.focus({preventScroll:true});return;}renderPreview();requestAnimationFrame(()=>printPreviewExactly())});
  $("year")&&($("year").textContent=new Date().getFullYear());
  $("language")?.addEventListener("change",()=>{try{localStorage.setItem("swiftInvoiceProLanguage",lang())}catch{}applyLanguage();saveDraft()});
 }

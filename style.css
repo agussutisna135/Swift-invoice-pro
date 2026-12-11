@@ -1190,3 +1190,20 @@ img, canvas, svg, video { max-width: 100%; }
   }
   .premium-preview-ribbon { display: none !important; }
 }
+
+/* Exact preview-to-PDF export: freeze the currently rendered preview geometry. */
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { width: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body > * { visibility: hidden !important; }
+  #invoicePrintRoot, #invoicePrintRoot * { visibility: visible !important; }
+  #invoicePrintRoot {
+    display: block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
