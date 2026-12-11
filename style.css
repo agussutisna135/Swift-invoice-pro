@@ -981,23 +981,7 @@ img, canvas, svg, video { max-width: 100%; }
   .preview-head .btn{padding:10px 11px;font-size:11px}
 
 
-  /* Invoice item rows become readable label/value cards, not narrow table columns. */
-  .invoice .invoice-table-wrap,.invoice-layout .invoice-table-wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
-  .invoice .invoice-items-table,.invoice-layout .invoice-items-table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;border-collapse:separate!important;border-spacing:0!important}
-  .invoice .invoice-items-table thead,.invoice-layout .invoice-items-table thead{display:none!important}
-  .invoice .invoice-items-table tbody,.invoice-layout .invoice-items-table tbody{display:block!important;width:100%!important;min-width:0!important}
-  .invoice .invoice-items-table tbody tr,.invoice-layout .invoice-items-table tbody tr{display:grid!important;width:100%!important;min-width:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 12px!important;margin:10px 0 14px!important;padding:8px 12px!important;border:1px solid #e2e8f0!important;border-radius:10px!important;background:#fff!important}
-  .invoice .invoice-items-table tbody td,.invoice-layout .invoice-items-table tbody td{display:grid!important;grid-template-columns:minmax(52px,.7fr) minmax(0,1fr)!important;align-items:baseline!important;column-gap:6px!important;width:auto!important;min-width:0!important;max-width:100%!important;padding:9px 0!important;border:0!important;border-bottom:1px solid #edf1f6!important;text-align:right!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;font-size:11px!important;line-height:1.4!important}
-  .invoice .invoice-items-table tbody td::before,.invoice-layout .invoice-items-table tbody td::before{min-width:0;color:#64748b;font-size:9px;font-weight:700;text-align:left;overflow-wrap:normal;word-break:normal}
-  .invoice .invoice-items-table tbody td:nth-child(1)::before,.invoice-layout .invoice-items-table tbody td:nth-child(1)::before{content:"SKU"}
-  .invoice .invoice-items-table tbody td:nth-child(2)::before,.invoice-layout .invoice-items-table tbody td:nth-child(2)::before{content:"Deskripsi"}
-  .invoice .invoice-items-table tbody td:nth-child(3)::before,.invoice-layout .invoice-items-table tbody td:nth-child(3)::before{content:"Jumlah"}
-  .invoice .invoice-items-table tbody td:nth-child(4)::before,.invoice-layout .invoice-items-table tbody td:nth-child(4)::before{content:"Satuan"}
-  .invoice .invoice-items-table tbody td:nth-child(5)::before,.invoice-layout .invoice-items-table tbody td:nth-child(5)::before{content:"Harga"}
-  .invoice .invoice-items-table tbody td:nth-child(6)::before,.invoice-layout .invoice-items-table tbody td:nth-child(6)::before{content:"Total"}
-  .invoice .invoice-items-table tbody td:nth-child(6),.invoice-layout .invoice-items-table tbody td:nth-child(6){font-weight:800!important;color:#172554!important;border-bottom:0!important}
-  .invoice .invoice-items-table th,.invoice .invoice-items-table td,.invoice-layout .invoice-items-table th,.invoice-layout .invoice-items-table td{width:auto!important;overflow-wrap:anywhere!important}
-  .invoice .summary,.invoice-layout .summary{width:100%!important;max-width:100%!important}
+  /* The invoice itself stays A4 and is scaled by #invoiceStage only. */
   .feature-grid{grid-template-columns:1fr}
   footer{flex-direction:column;text-align:center}
   footer nav{flex-wrap:wrap;justify-content:center}
@@ -1029,23 +1013,32 @@ img, canvas, svg, video { max-width: 100%; }
   overflow:visible;
 }
 #invoicePreview.invoice{
-  width:794px;
-  max-width:none;
-  min-height:1123px;
-  margin:0;
+  display:block!important;
+  flex:none!important;
+  width:794px!important;
+  max-width:none!important;
+  min-width:794px!important;
+  min-height:1123px!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:0!important;
   transform-origin:top left;
-  box-sizing:border-box;
+  box-sizing:border-box!important;
 }
 #invoicePreview .invoice-layout{
+  width:794px!important;
+  min-width:794px!important;
+  max-width:794px!important;
   min-height:1000px;
   padding:34px 38px 28px!important;
   gap:24px!important;
-  max-width:none!important;
+  box-sizing:border-box!important;
 }
 /* Do not let phone breakpoints redesign the invoice; only the stage scales. */
 @media screen and (max-width:700px){
-  #invoiceStage{max-width:100%;overflow:hidden}
-  #invoicePreview .invoice-layout{min-width:0}
+  #invoiceStage{width:100%;max-width:100%;overflow:hidden}
+  #invoicePreview.invoice{width:794px!important;min-width:794px!important;padding:0!important}
+  #invoicePreview .invoice-layout{width:794px!important;min-width:794px!important}
 }
 
 /* One authoritative print stylesheet. Print clone uses the same A4 geometry. */
@@ -1058,22 +1051,24 @@ img, canvas, svg, video { max-width: 100%; }
     padding:0!important;
     background:#fff!important;
   }
-  body>*{visibility:hidden!important}
+  body>*{display:none!important}
+  body>#invoicePrintRoot{display:block!important}
   #invoicePrintRoot,#invoicePrintRoot *{visibility:visible!important}
-  #invoicePreview{display:none!important}
   #invoicePrintRoot{
     display:block!important;
-    position:relative!important;
+    position:absolute!important;
+    top:0!important;
+    left:0!important;
     width:210mm!important;
     max-width:210mm!important;
     min-width:210mm!important;
+    height:297mm!important;
     min-height:297mm!important;
-    height:auto!important;
     margin:0!important;
-    padding:15mm!important;
+    padding:0!important;
     box-sizing:border-box!important;
     transform:none!important;
-    overflow:visible!important;
+    overflow:hidden!important;
     border-radius:0!important;
     box-shadow:none!important;
     break-inside:avoid-page!important;
@@ -1083,14 +1078,21 @@ img, canvas, svg, video { max-width: 100%; }
   }
   #invoicePrintRoot .invoice-layout{
     width:100%!important;
+    min-width:0!important;
     max-width:none!important;
     min-height:267mm!important;
-    height:auto!important;
-    padding:0!important;
+    height:267mm!important;
+    padding:34px 38px 28px!important;
+    box-sizing:border-box!important;
     overflow:visible!important;
     break-inside:avoid-page!important;
     page-break-inside:avoid!important;
   }
+  #invoicePrintRoot .layout-head,
+  #invoicePrintRoot .layout-bill,
+  #invoicePrintRoot .invoice-table-wrap,
+  #invoicePrintRoot .layout-bottom,
+  #invoicePrintRoot .summary{break-inside:avoid!important;page-break-inside:avoid!important}
   #invoicePrintRoot .invoice-table-wrap{width:100%!important;overflow:visible!important}
   #invoicePrintRoot .invoice-items-table{
     display:table!important;
