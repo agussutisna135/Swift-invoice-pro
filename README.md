@@ -1,30 +1,36 @@
-# Swift Invoice Pro — Global Invoice Generator
+# Swift Invoice Pro — Invoice Generator
 
-A browser-based invoice generator for freelancers, small businesses, and companies. The static invoice editor runs on GitHub Pages; recurring Premium subscriptions use a separate Cloudflare Worker and D1 database.
+A browser-based invoice generator for freelancers, independent professionals and small businesses. The static editor runs on GitHub Pages; recurring Premium subscriptions are handled separately by a Cloudflare Worker and D1 database.
 
-## Website features
-- 11 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese, Traditional Chinese, and Russian.
-- 28 currency formatting options (not live exchange-rate conversion).
-- 25 invoice templates: 5 free and 20 Premium. The Premium series is mapped in order to pages 1–20 of the supplied invoice reference PDF, with individually styled headers, typography, tables, summaries, and page treatments.
-- SKU and Description are separate columns in the invoice preview and print/PDF output.
-- 12 business presets and 5 document types.
-- Business logo upload, signature canvas, line items, tax, percentage/fixed discount, notes, and payment details.
-- Automatic local draft saving, invoice history (up to 100), JSON backup export/import, and print-to-PDF.
-- Responsive layout and informational pages: About, Privacy, Terms, Contact.
+## Current capabilities
+- 25 invoice layouts: 5 free and 20 Premium.
+- 11 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic, Japanese, Simplified Chinese, Traditional Chinese and Russian.
+- 28 currency display/format options. Currency selection formats invoice values; it does not perform foreign-exchange conversion or collect invoice payments.
+- Invoice, tax invoice, proforma invoice, receipt and estimate/quote document types.
+- Business logo, signature, line items, SKU, quantity, unit, rate, tax, discounts, notes and payment details.
+- Local draft saving, invoice history (up to 100), JSON backup export/import and browser print-to-PDF.
+- Responsive interface and informational pages.
 
-## Publish the website on GitHub Pages
-1. Upload the website files to the repository root. `index.html` must be at the root.
-2. Open **Settings → Pages** and select **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. Wait for deployment and open the exact GitHub Pages URL.
-4. Edit `contact.html` and replace the contact email placeholder with an email address you monitor.
-5. Edit `config.js` after the Cloudflare Worker has been deployed (see `DEPLOYMENT.md`).
+## Premium pricing (launch pricing)
+- Monthly: IDR 29,000, recurring monthly.
+- Yearly: IDR 249,000, recurring every 12 months.
+- Subscription billing is currently configured in IDR through the configured Xendit merchant account. The selected invoice currency is independent of the subscription currency.
+- The yearly plan is approximately 28.4% less than 12 monthly payments at the listed monthly price.
 
-## Premium pricing
-- Monthly: Rp49,000, recurring monthly.
-- Yearly: Rp399,000, recurring every 12 months.
-- Free users can use the first 5 templates; Premium subscribers can use all 25.
+## Data and service boundaries
+- Invoice details, logos, drafts and history stay in the visitor's browser storage. There are no user accounts, cloud invoice storage, cross-device sync or team workspaces in this release.
+- The D1 database stores subscription reference, customer email, plan, amount, status and billing-period dates. Xendit hosts the payment-method and checkout flow.
+- Premium template access is a client-side feature gate backed by a server-side subscription status check. The template HTML/CSS and image previews are shipped to the browser, so this is not DRM or a secure way to protect confidential design assets.
+- The 28 currency choices format invoice amounts only. They do not fetch exchange rates, calculate tax compliance, or validate local tax rules.
 
-## Important
-GitHub Pages cannot store secret API keys or receive secure payment webhooks. Never put the Xendit secret key in `config.js`, `app.js`, or any public GitHub file. Deploy `worker.js` separately to Cloudflare, bind D1 as `DB`, and store Xendit credentials as Worker secrets. Follow `DEPLOYMENT.md` and test with Xendit test mode before accepting real payments.
+## Publish on GitHub Pages
+1. Upload website files to the repository root; `index.html` must be at the root.
+2. Open **Settings → Pages** and choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
+3. Set `window.SWIFT_INVOICE_API` in `config.js` to the deployed Worker URL.
+4. Configure a real support email in `contact.html` before launch.
 
-Invoice data, drafts, and history remain in each visitor's browser; there is no cloud account or cross-device sync. Premium access is confirmed by the Cloudflare Worker from Xendit subscription webhooks. Xendit must enable recurring-payment capability and eligible payment channels for the merchant account; not all QRIS, transfer, or e-wallet channels support automatic recurring charges.
+## Configure Xendit and Cloudflare
+See `DEPLOYMENT.md`. Never put Xendit secret keys or webhook tokens in public GitHub files. Test with Xendit test mode before enabling live payments. Xendit must enable Subscriptions and at least one payment channel that supports Merchant-Initiated Transactions for the merchant account.
+
+## Not yet an enterprise SaaS
+This release is suitable for personal and small-business invoice creation. Company accounts, roles, team approvals, cloud storage, multi-user collaboration, automated invoice delivery, payment collection for invoices, audit logs and a globally localized subscription checkout require additional backend work. Do not market those capabilities as available until implemented and tested.

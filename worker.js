@@ -4,10 +4,11 @@
  * D1 binding: DB
  */
 const PLANS = {
-  monthly: { amount: 49000, interval_count: 1, label: "Monthly" },
-  yearly: { amount: 399000, interval_count: 12, label: "Yearly" }
+  monthly: { amount: 29000, interval_count: 1, label: "Monthly" },
+  yearly: { amount: 249000, interval_count: 12, label: "Yearly" }
 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SUPPORTED_LOCALES = new Set(["en", "id", "es", "fr", "de", "pt", "ar", "ja", "zh", "ru"]);
 const cleanOrigin = value => String(value || "").replace(/\/$/, "");
 const cors = origin => ({
   "Access-Control-Allow-Origin": origin,
@@ -44,6 +45,8 @@ export default {
       let body; try { body = await req.json(); } catch { return json({ error: "Invalid JSON." }, 400, origin); }
       const planKey = String(body.plan || ""); const plan = PLANS[planKey];
       const email = String(body.email || "").trim().toLowerCase();
+      const requestedLocale = String(body.locale || "en").toLowerCase().slice(0, 2);
+      const checkoutLocale = SUPPORTED_LOCALES.has(requestedLocale) ? requestedLocale : "en";
       if (!plan || !EMAIL_RE.test(email) || email.length > 50) return json({ error: "Choose a valid plan and email address." }, 400, origin);
       if (!env.XENDIT_SECRET_KEY) return json({ error: "Payment service is not configured yet." }, 503, origin);
       if (!env.DB) return json({ error: "Subscription database is not configured yet." }, 503, origin);
@@ -74,7 +77,7 @@ export default {
           email,
           individual_detail: { given_names: "Swift Customer" }
         },
-        locale: "en",
+        locale: checkoutLocale,
         description: `Swift Invoice Pro ${plan.label} Premium Subscription`,
         subscription: {
           schedule: {
@@ -127,7 +130,8 @@ export default {
       const data = event.data || {};
       const reference = String(data.reference_id || "");
       if (!reference) return json({ received: true, ignored: true }, 200, origin);
-      const eventKey = await digest(`${eventType}|${reference}|${event.created || ""}|${data.id || data.plan_id || data.payment_session_id || ""}`);
+      const eventObjectId = data.id || data.plan_id || data.payment_session_id || data.cycle_id || event.id || event.created || "unknown";
+      const eventKey = await digest(`${eventType}|${reference}|${eventObjectId}`);
       const inserted = await env.DB.prepare("INSERT OR IGNORE INTO webhook_events (event_id,event_type,received_at,processed) VALUES (?,?,?,0)")
         .bind(eventKey, eventType, new Date().toISOString()).run();
       if (!inserted.meta?.changes) return json({ received: true, duplicate: true }, 200, origin);
@@ -146,7 +150,7 @@ export default {
         const end = addMonths(now, PLANS[row.plan].interval_count).toISOString();
         await env.DB.prepare("UPDATE subscriptions SET status='ACTIVE', current_period_end=?, updated_at=? WHERE reference_id=?")
           .bind(end, now.toISOString(), reference).run();
-      } else if (eventType === "recurring.cycle.failed") {
+      } else if (["recurring.cycle.retrying", "recurring.cycle.failed", "recurring.cycle.force_attempt_failed"].includes(eventType)) {
         await env.DB.prepare("UPDATE subscriptions SET status='PAST_DUE', updated_at=? WHERE reference_id=?")
           .bind(now.toISOString(), reference).run();
       } else if (eventType === "recurring.plan.inactivated") {
