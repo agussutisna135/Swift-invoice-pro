@@ -3,7 +3,6 @@
 const $ = id => document.getElementById(id);
 const DRAFT_KEY="swiftInvoiceProDraftV2", HISTORY_KEY="swiftInvoiceProHistoryV2";
 const FIELD_IDS=["businessType","documentType","currency","accent","fromName","fromEmail","fromAddress","fromPhone","clientName","clientEmail","clientAddress","invoiceNo","issueDate","dueDate","reference","discountMode","discount","tax","notes","payment"];
-let customTemplates=[];
 const TEMPLATES=["modern","classic","minimal","bold","receipt","corporate","copper","mono","rose","cobalt","elegant","sidebar","editorial","letterhead","asymmetric","midnight","emerald","violet","sand","banner","centered","columns","stacked","bottom","compact"];
 const messages={
  en:{confirmNew:"Start a new invoice? Save the current invoice to history first if you need it.",saved:"Invoice saved to history.",imported:"Backup imported successfully.",badImport:"This file is not a valid Swift Invoice Pro backup.",select:"Please select a saved invoice first.",delete:"Delete this saved invoice?",deleted:"Saved invoice deleted.",logo:"Please choose an image file smaller than 2 MB."},
@@ -77,9 +76,7 @@ function renderItems(){
 function fitInvoicePreview(){
  const stage=document.getElementById("invoiceStage"),invoice=document.getElementById("invoicePreview");
  if(!stage||!invoice)return;
- const custom=customTemplates.find(x=>x.id===invoice.dataset.template);
- const isPremium=TEMPLATES.indexOf(invoice.dataset.template)>=5;
- const baseWidth=custom?(Number(custom.width)||794):(isPremium?1123:794),baseHeight=custom?(Number(custom.height)||1123):(isPremium?794:1123);
+ const baseWidth=794,baseHeight=1123;
  const available=Math.max(1,stage.getBoundingClientRect().width||stage.clientWidth);
  const scale=Math.min(1,available/baseWidth);
  invoice.style.position="absolute";
@@ -88,7 +85,6 @@ function fitInvoicePreview(){
  invoice.style.width=baseWidth+"px";
  invoice.style.minWidth=baseWidth+"px";
  invoice.style.maxWidth="none";
- invoice.style.height=baseHeight+"px";
  invoice.style.minHeight=baseHeight+"px";
  invoice.style.transformOrigin="top left";
  invoice.style.transform=`scale(${scale})`;
@@ -103,19 +99,12 @@ function observeInvoiceStage(){
  window.addEventListener("resize",()=>requestAnimationFrame(fitInvoicePreview),{passive:true});
  requestAnimationFrame(()=>requestAnimationFrame(fitInvoicePreview));
 }
-
-function customFieldValue(key,totals){const map={fromName:val("fromName"),fromAddress:val("fromAddress"),fromEmail:val("fromEmail"),fromPhone:val("fromPhone"),clientName:val("clientName"),clientEmail:val("clientEmail"),clientAddress:val("clientAddress"),invoiceNo:val("invoiceNo"),issueDate:dateText(val("issueDate")),dueDate:dateText(val("dueDate")),reference:val("reference"),subtotal:money(totals.subtotal),discount:money(totals.discountAmount),tax:money(totals.taxAmount),total:money(totals.total),notes:val("notes"),payment:val("payment")};
- if(key==="items")return `<table class="custom-items"><thead><tr><th>Deskripsi</th><th>Qty</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.description||"—")}</td><td>${esc(x.qty)}</td><td>${money(n(x.rate))}</td><td>${money(n(x.qty)*n(x.rate))}</td></tr>`).join("")}</tbody></table>`;return esc(map[key]??"")}
-function renderCustomTemplate(p,template,totals){const w=Number(template.width)||794,h=Number(template.height)||1123;p.className="invoice uploaded-template";p.dataset.template=template.id;p.style.setProperty("--custom-width",w+"px");p.style.setProperty("--custom-height",h+"px");p.style.backgroundImage=`url("${template.imageUrl}")`;p.innerHTML=(template.fields||[]).map(f=>{const value=customFieldValue(f.key,totals);return `<div class="uploaded-field" style="left:${Math.max(0,Math.min(100,Number(f.x)||0))}%;top:${Math.max(0,Math.min(100,Number(f.y)||0))}%;width:${Math.max(3,Math.min(100,Number(f.w)||20))}%;font-size:${Math.max(6,Math.min(48,Number(f.fontSize)||10))}px;color:${/^#[0-9a-f]{6}$/i.test(f.color||"")?f.color:"#222222"};text-align:${["left","center","right"].includes(f.align)?f.align:"left"};font-weight:${f.bold?700:400}">${value}</div>`}).join("");fitInvoicePreview()}
-async function loadSharedTemplates(){const api=String(window.SWIFT_INVOICE_API||"").replace(/\/$/,"");if(!api)return;try{const r=await fetch(api+"/api/templates");if(!r.ok)return;const d=await r.json();customTemplates=d.templates||[];const grid=document.querySelector(".template-grid");if(!grid)return;customTemplates.forEach(tpl=>{if(grid.querySelector(`[data-template="${tpl.id}"]`))return;const b=document.createElement("button");b.className="template uploaded-template-choice";b.dataset.template=tpl.id;b.textContent=tpl.name;b.addEventListener("click",()=>{previewTemplate=tpl.id;activeTemplate=tpl.id;document.querySelectorAll("[data-template]").forEach(x=>x.classList.toggle("active",x===b));renderPreview();saveDraft()});grid.appendChild(b)})}catch(e){console.warn("Shared templates unavailable",e)}}
-
 function renderPreview(){
  const p=$("invoicePreview");if(!p)return;
  const totals=calc(),docKey=({"INVOICE":"docInvoice","TAX INVOICE":"docTax","PROFORMA INVOICE":"docProforma","RECEIPT":"docReceipt","ESTIMATE / QUOTE":"docEstimate"})[val("documentType")||"INVOICE"],doc=t(docKey||"docInvoice"),logo=logoData?`<img class="logo" src="${logoData}" alt="Business logo">`:"";
  const rows=items.map(x=>`<tr><td class="invoice-sku">${esc(x.sku||"—")}</td><td class="invoice-description">${esc(x.description||"—")}</td><td>${esc(x.qty)}</td><td>${esc(x.unit)}</td><td>${money(n(x.rate))}</td><td>${money(n(x.qty)*n(x.rate))}</td></tr>`).join("");
  const rtl=lang()==="ar"?" rtl":"",id=TEMPLATES.includes(previewTemplate)?previewTemplate:activeTemplate;
  const premiumPreview=TEMPLATES.indexOf(id)>=5&&!window.SwiftPremium?.hasAccess();
- const shared=customTemplates.find(x=>x.id===id);if(shared){if(shared.premium&&!window.SwiftPremium?.hasAccess()){renderCustomTemplate(p,shared,totals);const ribbon=document.createElement("div");ribbon.className="premium-preview-ribbon";ribbon.textContent="PREMIUM PREVIEW · LOCKED";p.appendChild(ribbon);return;}renderCustomTemplate(p,shared,totals);return;}
  p.className=`invoice ${id}${rtl}`;p.dataset.template=id;p.style.setProperty("--accent",val("accent")||"#2563eb");
  const billTitle=esc(t("billTo")),refTitle=esc(t("referenceLabel")),dateIssue=esc(t("issueDate")),dateDue=esc(t("dueDate"));
  const issuer=`<div class="brand-block">${logo}<div><div class="party">${esc(val("fromName")||t("yourBusiness"))}</div><div class="muted">${esc(val("fromAddress"))}</div><div class="muted">${esc(val("fromEmail"))}${val("fromPhone")?" · "+esc(val("fromPhone")):""}</div></div></div>`;
@@ -162,7 +151,7 @@ function applyData(d={}){
  FIELD_IDS.forEach(id=>set(id,d[id]));
  if(!d.discountMode)set("discountMode",n(d.discount)>0?"percent":"none");
  items=Array.isArray(d.items)?d.items.map(x=>({sku:x.sku||"",description:x.description||"",qty:x.qty??1,unit:x.unit||"pcs",rate:x.rate??0})):[{sku:"",description:"",qty:1,unit:"pcs",rate:0}];
- logoData=d.logoData||"";signatureData=d.signatureData||"";activeTemplate=(TEMPLATES.includes(d.template)||customTemplates.some(x=>x.id===d.template))?d.template:"modern";if((TEMPLATES.indexOf(activeTemplate)>=5||customTemplates.some(x=>x.id===activeTemplate&&x.premium))&&!window.SwiftPremium?.hasAccess())activeTemplate="modern";previewTemplate=activeTemplate;
+ logoData=d.logoData||"";signatureData=d.signatureData||"";activeTemplate=TEMPLATES.includes(d.template)?d.template:"modern";if(TEMPLATES.indexOf(activeTemplate)>=5&&!window.SwiftPremium?.hasAccess())activeTemplate="modern";previewTemplate=activeTemplate;
  document.querySelectorAll("[data-template]").forEach(b=>b.classList.toggle("active",b.dataset.template===previewTemplate));
  renderItems();restoreSignature();renderPreview();
 }
@@ -196,15 +185,11 @@ function printPreviewExactly(){
  // mobile scaling styles; the fixed-width invoice layout remains unchanged.
  const clone=source.cloneNode(true);
  clone.id="invoicePrintRoot";
- const uploaded=source.classList.contains("uploaded-template");
- const customStyle=uploaded?{backgroundImage:source.style.backgroundImage,width:source.style.width,height:source.style.height,minWidth:source.style.minWidth,minHeight:source.style.minHeight,"--custom-width":source.style.getPropertyValue("--custom-width"),"--custom-height":source.style.getPropertyValue("--custom-height")}:null;
  clone.removeAttribute("style");
  clone.style.removeProperty("transform");
  clone.style.removeProperty("transform-origin");
- if(uploaded){Object.assign(clone.style,customStyle);clone.style.position="absolute";clone.style.left="0";clone.style.top="0";clone.style.backgroundSize="100% 100%";}
  document.body.appendChild(clone);
- let printPageStyle=null;if(uploaded){const landscape=(Number(source.style.getPropertyValue("--custom-width").replace("px",""))||794)>(Number(source.style.getPropertyValue("--custom-height").replace("px",""))||1123);printPageStyle=document.createElement("style");printPageStyle.textContent=landscape?"@page{size:A4 landscape;margin:0}html,body{width:297mm!important;height:210mm!important}":"@page{size:A4 portrait;margin:0}html,body{width:210mm!important;height:297mm!important}#invoicePrintRoot.uploaded-template{width:210mm!important;height:297mm!important}";document.head.appendChild(printPageStyle);}
- const cleanup=()=>{clone.remove();printPageStyle?.remove();window.removeEventListener("afterprint",cleanup)};
+ const cleanup=()=>{clone.remove();window.removeEventListener("afterprint",cleanup)};
  window.addEventListener("afterprint",cleanup,{once:true});
  window.focus();window.print();
  setTimeout(()=>{if(clone.isConnected)cleanup()},60000);
@@ -214,7 +199,7 @@ function bind(){
  $("addItem")?.addEventListener("click",()=>{items.push({sku:"",description:"",qty:1,unit:"pcs",rate:0});renderItems();renderPreview();saveDraft()});
  $("items")?.addEventListener("input",e=>{const row=e.target.closest(".item-row");if(!row)return;const i=Number(row.dataset.index),key=e.target.dataset.field;if(!items[i]||!key)return;items[i][key]=e.target.value;const amount=row.querySelector(".amount");if(amount)amount.textContent=money(n(items[i].qty)*n(items[i].rate));renderPreview();saveDraft()});
  $("items")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;items.splice(Number(b.dataset.remove),1);renderItems();renderPreview();saveDraft()});
- document.querySelectorAll("[data-template]").forEach((b,i)=>{if(i>=5&&!customTemplates.some(x=>x.id===b.dataset.template))b.classList.add("is-locked");b.addEventListener("click",()=>{if(customTemplates.some(x=>x.id===b.dataset.template))return;previewTemplate=b.dataset.template;document.querySelectorAll("[data-template]").forEach(x=>x.classList.toggle("active",x===b));if(i>=5&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Anda sedang melihat pratinjau desain Premium. Untuk memakai desain ini dan mengunduh PDF, buka pilihan Premium.";renderPreview();document.getElementById("invoicePreview")?.scrollIntoView({behavior:"smooth",block:"start"});return;}activeTemplate=b.dataset.template;renderPreview();saveDraft();document.getElementById("invoicePreview")?.scrollIntoView({behavior:"smooth",block:"start"})})});
+ document.querySelectorAll("[data-template]").forEach((b,i)=>{if(i>=5)b.classList.add("is-locked");b.addEventListener("click",()=>{previewTemplate=b.dataset.template;document.querySelectorAll("[data-template]").forEach(x=>x.classList.toggle("active",x===b));if(i>=5&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Anda sedang melihat pratinjau desain Premium. Untuk memakai desain ini dan mengunduh PDF, buka pilihan Premium.";renderPreview();document.getElementById("invoicePreview")?.scrollIntoView({behavior:"smooth",block:"start"});return;}activeTemplate=b.dataset.template;renderPreview();saveDraft();document.getElementById("invoicePreview")?.scrollIntoView({behavior:"smooth",block:"start"})})});
  $("newInvoiceBtn")?.addEventListener("click",()=>{if(!confirm(msg("confirmNew")))return;const keep={businessType:val("businessType"),currency:val("currency"),accent:val("accent"),fromName:val("fromName"),fromEmail:val("fromEmail"),fromAddress:val("fromAddress"),fromPhone:val("fromPhone")};applyData({...keep,documentType:"INVOICE",discountMode:"none",invoiceNo:"INV-"+Date.now().toString().slice(-6),issueDate:today(),dueDate:"",reference:"",discount:0,tax:0,notes:"",payment:"",items:[{sku:"",description:"",qty:1,unit:"pcs",rate:0}],template:activeTemplate});saveDraft()});
  $("saveInvoiceBtn")?.addEventListener("click",saveInvoice);
  $("loadInvoiceBtn")?.addEventListener("click",()=>{const x=selected();if(!x)return alert(msg("select"));applyData(x.data);saveDraft()});
@@ -225,11 +210,11 @@ function bind(){
  $("logoFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>2*1024*1024){alert(msg("logo"));e.target.value="";return}const r=new FileReader();r.onload=()=>{logoData=r.result;renderPreview();saveDraft()};r.readAsDataURL(f)});
  $("clearLogo")?.addEventListener("click",()=>{logoData="";if($("logoFile"))$("logoFile").value="";renderPreview();saveDraft()});
  $("clearSignature")?.addEventListener("click",()=>{signatureData="";const c=$("signature");c?.getContext("2d").clearRect(0,0,c.width,c.height);renderPreview();saveDraft()});
- $("printBtn")?.addEventListener("click",()=>{if((TEMPLATES.indexOf(previewTemplate)>=5||customTemplates.some(x=>x.id===previewTemplate&&x.premium))&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Unduh PDF dengan desain Premium memerlukan langganan aktif. Pilih paket bulanan atau tahunan untuk membuka akses.";const panel=document.querySelector(".premium-panel");panel?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('.premium-buy[data-plan="monthly"]')?.focus({preventScroll:true});return;}renderPreview();requestAnimationFrame(()=>printPreviewExactly())});
+ $("printBtn")?.addEventListener("click",()=>{if(TEMPLATES.indexOf(previewTemplate)>=5&&!window.SwiftPremium?.hasAccess()){const status=document.getElementById("premiumStatus");if(status)status.textContent="Unduh PDF dengan desain Premium memerlukan langganan aktif. Pilih paket bulanan atau tahunan untuk membuka akses.";const panel=document.querySelector(".premium-panel");panel?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('.premium-buy[data-plan="monthly"]')?.focus({preventScroll:true});return;}renderPreview();requestAnimationFrame(()=>printPreviewExactly())});
  $("year")&&($("year").textContent=new Date().getFullYear());
  $("language")?.addEventListener("change",()=>{try{localStorage.setItem("swiftInvoiceProLanguage",lang())}catch{}applyLanguage();saveDraft()});
 }
-async function init(){await loadSharedTemplates();try{const savedLang=localStorage.getItem("swiftInvoiceProLanguage");if(savedLang&&$("language"))$("language").value=savedLang}catch{}let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null")}catch{}if(d)applyData(d);else{set("issueDate",today());set("currency","USD");items=[{sku:"",description:"",qty:1,unit:"pcs",rate:0}];renderItems();renderPreview()}refreshHistory();applyLanguage();bind();updateDiscountControl();setupSignature()}
+function init(){try{const savedLang=localStorage.getItem("swiftInvoiceProLanguage");if(savedLang&&$("language"))$("language").value=savedLang}catch{}let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null")}catch{}if(d)applyData(d);else{set("issueDate",today());set("currency","USD");items=[{sku:"",description:"",qty:1,unit:"pcs",rate:0}];renderItems();renderPreview()}refreshHistory();applyLanguage();bind();updateDiscountControl();setupSignature()}
 document.addEventListener("DOMContentLoaded",init);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observeInvoiceStage,{once:true});else observeInvoiceStage();
 })();

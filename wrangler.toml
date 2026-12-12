@@ -9,7 +9,3 @@ FRONTEND_URL = "https://YOUR-GITHUB-PAGES-DOMAIN"
 binding = "DB"
 database_name = "swift-invoice-premium"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
-
-[[r2_buckets]]
-binding = "TEMPLATES"
-bucket_name = "swift-invoice-templates"
