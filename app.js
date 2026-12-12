@@ -167,32 +167,85 @@ function importBackup(file){const r=new FileReader();r.onload=()=>{try{const d=J
 function restoreSignature(){const c=$("signature");if(!c)return;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);if(signatureData){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,c.width,c.height);im.src=signatureData}}
 function setupSignature(){const c=$("signature");if(!c)return;const ctx=c.getContext("2d");ctx.lineWidth=2.4;ctx.lineCap="round";ctx.strokeStyle="#172554";let drawing=false;const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};c.addEventListener("pointerdown",e=>{drawing=true;c.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});c.addEventListener("pointermove",e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});const stop=()=>{if(!drawing)return;drawing=false;signatureData=c.toDataURL("image/png");renderPreview();saveDraft()};c.addEventListener("pointerup",stop);c.addEventListener("pointercancel",stop)}
 function updateDiscountControl(){const mode=val("discountMode")||"none",wrap=document.querySelector(".discount-control"),input=$("discount");if(wrap)wrap.classList.toggle("discount-disabled",mode==="none");if(input){input.disabled=mode==="none";input.placeholder=mode==="fixed"?money(0):"0";const label=wrap?.querySelector('label[for="discount"]');if(label)label.textContent=mode==="fixed"?t("discountValueLabel"):t("discountValueLabel")}}
-function copyComputedStyles(source, target){
+let printNodeSequence=0;
+function copyComputedStyles(source,target,pseudoRules=[]){
  const cs=getComputedStyle(source);
- for(let i=0;i<cs.length;i++){const prop=cs[i];target.style.setProperty(prop,cs.getPropertyValue(prop),"important");}
+ for(let i=0;i<cs.length;i++){
+  const prop=cs[i];
+  target.style.setProperty(prop,cs.getPropertyValue(prop),"important");
+ }
+ // Preserve template ornaments implemented with ::before / ::after as well
+ // as the computed styles of every real element in the preview tree.
+ const nodeId=`print-node-${++printNodeSequence}`;
+ target.setAttribute("data-print-node",nodeId);
+ for(const pseudo of ["::before","::after"]){
+  const ps=getComputedStyle(source,pseudo);
+  if(ps.content!=="none"&&ps.content!=="normal"){
+   const declarations=[];
+   for(let i=0;i<ps.length;i++){
+    const prop=ps[i];
+    declarations.push(`${prop}:${ps.getPropertyValue(prop)}${ps.getPropertyPriority(prop)?" !important":""}`);
+   }
+   pseudoRules.push(`[data-print-node="${nodeId}"]${pseudo}{${declarations.join(";")}}`);
+  }
+ }
  const sourceChildren=Array.from(source.children),targetChildren=Array.from(target.children);
- sourceChildren.forEach((child,index)=>{if(targetChildren[index])copyComputedStyles(child,targetChildren[index]);});
- ["::before","::after"].forEach(pseudo=>{
-  const ps=getComputedStyle(source,pseudo),content=ps.getPropertyValue("content");
-  if(!content||content==="none"||content==="normal")return;
-  const marker=document.createElement("span");
-  marker.setAttribute("aria-hidden","true");
-  for(let i=0;i<ps.length;i++){const prop=ps[i];marker.style.setProperty(prop,ps.getPropertyValue(prop),"important");}
-  if(pseudo==="::before")target.insertBefore(marker,target.firstChild);else target.appendChild(marker);
+ sourceChildren.forEach((child,index)=>{
+  if(targetChildren[index])copyComputedStyles(child,targetChildren[index],pseudoRules);
  });
+ return pseudoRules;
 }
-function printPreviewExactly(){
+async function printPreviewExactly(){
  const source=$("invoicePreview");if(!source)return;
+ // Freeze the same A4-sized preview that the user sees before print media applies.
+ fitInvoicePreview();
+ if(document.fonts?.ready)await document.fonts.ready;
+ const images=Array.from(source.querySelectorAll("img"));
+ await Promise.all(images.map(async img=>{
+  try{if(typeof img.decode==="function")await img.decode();else if(!img.complete)await new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true})})}catch{}
+ }));
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  document.getElementById("invoicePrintRoot")?.remove();
- // Print the same A4 design source used by the preview. Remove only the
- // mobile scaling styles; the fixed-width invoice layout remains unchanged.
- const clone=source.cloneNode(true);
+ document.getElementById("invoicePrintPseudoStyles")?.remove();
+ const clone=source.cloneNode(true),pseudoRules=[];
+ printNodeSequence=0;
  clone.id="invoicePrintRoot";
- clone.removeAttribute("style");
- clone.style.removeProperty("transform");
- clone.style.removeProperty("transform-origin");
+ copyComputedStyles(source,clone,pseudoRules);
+ // The preview canvas is 794px wide on every device. Only its editor-scale
+ // transform is removed; inner template geometry and typography stay intact.
+ ["position","top","left","right","bottom","width","minWidth","maxWidth","height","minHeight","maxHeight","transform","transformOrigin","margin","padding","boxSizing","overflow"].forEach(prop=>clone.style.removeProperty(prop.replace(/[A-Z]/g,m=>`-${m.toLowerCase()}`)));
+ clone.style.setProperty("position","relative","important");
+ clone.style.setProperty("inset","auto","important");
+ clone.style.setProperty("width","794px","important");
+ clone.style.setProperty("min-width","794px","important");
+ clone.style.setProperty("max-width","794px","important");
+ clone.style.setProperty("transform","none","important");
+ clone.style.setProperty("transform-origin","top left","important");
+ clone.style.setProperty("margin","0","important");
+ clone.style.setProperty("padding","0","important");
+ clone.style.setProperty("box-sizing","border-box","important");
+ clone.style.setProperty("overflow","visible","important");
+ if(pseudoRules.length){
+  const style=document.createElement("style");style.id="invoicePrintPseudoStyles";style.textContent=pseudoRules.join("\n");document.head.appendChild(style);
+ }
  document.body.appendChild(clone);
- const cleanup=()=>{clone.remove();window.removeEventListener("afterprint",cleanup)};
+ // Paginate only when the actual rendered content exceeds one A4 page.
+ const rootTop=clone.getBoundingClientRect().top;
+ const visibleLeaves=Array.from(clone.querySelectorAll("*" )).filter(el=>!el.children.length&&((el.textContent||"").trim().length||/^(IMG|CANVAS|SVG)$/i.test(el.tagName)));
+ const contentBottom=Math.max(0,...visibleLeaves.map(el=>el.getBoundingClientRect().bottom-rootTop));
+ const multipage=contentBottom>1122;
+ document.documentElement.classList.toggle("invoice-print-multipage",multipage);
+ document.body.classList.toggle("invoice-print-multipage",multipage);
+ clone.style.setProperty("height",multipage?"auto":"1122px","important");
+ clone.style.setProperty("min-height",multipage?"0":"1122px","important");
+ clone.style.setProperty("max-height",multipage?"none":"1122px","important");
+ clone.style.setProperty("overflow",multipage?"visible":"hidden","important");
+ const cleanup=()=>{
+  clone.remove();document.getElementById("invoicePrintPseudoStyles")?.remove();
+  document.documentElement.classList.remove("invoice-print-multipage");
+  document.body.classList.remove("invoice-print-multipage");
+  window.removeEventListener("afterprint",cleanup);
+ };
  window.addEventListener("afterprint",cleanup,{once:true});
  window.focus();window.print();
  setTimeout(()=>{if(clone.isConnected)cleanup()},60000);
