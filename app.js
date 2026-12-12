@@ -76,7 +76,8 @@ function renderItems(){
 function fitInvoicePreview(){
  const stage=document.getElementById("invoiceStage"),invoice=document.getElementById("invoicePreview");
  if(!stage||!invoice)return;
- const baseWidth=794,baseHeight=1123;
+ const isPremium=TEMPLATES.indexOf(invoice.dataset.template)>=5;
+ const baseWidth=isPremium?1123:794,baseHeight=isPremium?794:1123;
  const available=Math.max(1,stage.getBoundingClientRect().width||stage.clientWidth);
  const scale=Math.min(1,available/baseWidth);
  invoice.style.position="absolute";
@@ -85,6 +86,7 @@ function fitInvoicePreview(){
  invoice.style.width=baseWidth+"px";
  invoice.style.minWidth=baseWidth+"px";
  invoice.style.maxWidth="none";
+ invoice.style.height=baseHeight+"px";
  invoice.style.minHeight=baseHeight+"px";
  invoice.style.transformOrigin="top left";
  invoice.style.transform=`scale(${scale})`;

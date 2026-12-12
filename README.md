@@ -5,7 +5,7 @@ A browser-based invoice generator for freelancers, small businesses, and compani
 ## Website features
 - 11 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese, Traditional Chinese, and Russian.
 - 28 currency formatting options (not live exchange-rate conversion).
-- 25 invoice templates: 5 free and 20 Premium. The Premium series is mapped in order to pages 1–20 of the supplied invoice reference PDF, with individually styled headers, typography, tables, summaries, and page treatments.
+- 25 visually distinct invoice templates: 5 free and 20 Premium, each with its own layout, typography, header treatment, table styling, and totals presentation.
 - SKU and Description are separate columns in the invoice preview and print/PDF output.
 - 12 business presets and 5 document types.
 - Business logo upload, signature canvas, line items, tax, percentage/fixed discount, notes, and payment details.
@@ -28,3 +28,9 @@ A browser-based invoice generator for freelancers, small businesses, and compani
 GitHub Pages cannot store secret API keys or receive secure payment webhooks. Never put the Xendit secret key in `config.js`, `app.js`, or any public GitHub file. Deploy `worker.js` separately to Cloudflare, bind D1 as `DB`, and store Xendit credentials as Worker secrets. Follow `DEPLOYMENT.md` and test with Xendit test mode before accepting real payments.
 
 Invoice data, drafts, and history remain in each visitor's browser; there is no cloud account or cross-device sync. Premium access is confirmed by the Cloudflare Worker from Xendit subscription webhooks. Xendit must enable recurring-payment capability and eligible payment channels for the merchant account; not all QRIS, transfer, or e-wallet channels support automatic recurring charges.
+
+## Premium template artwork update
+
+The 20 Premium templates now use the corresponding landscape artwork from the supplied 20-page invoice reference PDF as their visual master. The editable invoice data (business/client details, dates, line items, totals, notes, payment details, logo and signature) continues to be rendered dynamically by the app. Premium preview and print geometry use A4 landscape; the five original free templates retain their existing portrait layout. The reference artwork is stored in `assets/premium-bg/`.
+
+Note: the artwork is rasterized from the supplied reference pages and its sample text has been partially cleaned for dynamic content overlay. Browser/device-specific visual QA and final comparison of every printed page should still be performed before production release.
