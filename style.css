@@ -1216,3 +1216,11 @@ img, canvas, svg, video { max-width: 100%; }
  #invoicePrintRoot .invoice-items-table th,#invoicePrintRoot .invoice-items-table td{white-space:normal!important;overflow-wrap:anywhere!important}
  #invoicePrintRoot .premium-preview-ribbon{display:none!important}
 }
+
+/* Shared uploaded template rendering */
+#invoicePreview.uploaded-template,#invoicePrintRoot.uploaded-template{position:relative!important;width:var(--custom-width,794px)!important;min-width:var(--custom-width,794px)!important;max-width:none!important;height:var(--custom-height,1123px)!important;min-height:var(--custom-height,1123px)!important;padding:0!important;margin:0!important;background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;overflow:hidden!important;border-radius:0!important;box-shadow:none!important;color:#222!important}
+.uploaded-field{position:absolute;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.25;z-index:2}
+.uploaded-field .custom-items{width:100%;border-collapse:collapse;font-size:inherit}
+.uploaded-field .custom-items th,.uploaded-field .custom-items td{border-bottom:1px solid #999;padding:3px;text-align:left}
+.uploaded-template-choice{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media print{#invoicePrintRoot.uploaded-template{width:var(--custom-width)!important;height:var(--custom-height)!important;min-width:var(--custom-width)!important;min-height:var(--custom-height)!important;background-size:100% 100%!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;overflow:hidden!important}.uploaded-field{break-inside:avoid}}

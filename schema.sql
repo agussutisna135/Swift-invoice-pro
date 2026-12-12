@@ -18,3 +18,19 @@ CREATE TABLE IF NOT EXISTS webhook_events (
   received_at TEXT NOT NULL,
   processed INTEGER NOT NULL DEFAULT 0
 );
+
+
+-- Shared administrator-managed invoice templates
+CREATE TABLE IF NOT EXISTS invoice_templates (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  image_key TEXT NOT NULL,
+  width INTEGER NOT NULL DEFAULT 794,
+  height INTEGER NOT NULL DEFAULT 1123,
+  premium INTEGER NOT NULL DEFAULT 1,
+  fields_json TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_invoice_templates_active ON invoice_templates(active, created_at);

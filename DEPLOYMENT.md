@@ -1,34 +1,65 @@
-# Swift Invoice Pro — Final setup and deployment
+# Swift Invoice Pro — Paket lengkap dengan Template Studio bersama
 
-## Website package
-Upload the website files in this ZIP to the **root** of the GitHub repository. `index.html` must be in the repository root. Keep the existing repository files; replace matching files with the versions in this package and add `config.js`, `worker.js`, `schema.sql`, `wrangler.toml`, and this guide.
+## Isi paket
+- Website invoice generator (25 template bawaan tetap dipertahankan).
+- `admin.html`: halaman admin untuk login, upload gambar desain, mengatur posisi field, menerbitkan, mengedit posisi/desain, dan menghapus template.
+- Template yang diterbitkan disimpan di Cloudflare R2 dan metadata di D1 sehingga tersedia bagi semua pengunjung website.
+- Worker tetap menyertakan endpoint langganan Xendit yang sudah ada.
 
-## Subscription prices and template access
-- Free: 5 templates.
-- Premium: 20 templates.
-- Monthly: IDR 49,000, billed every month.
-- Yearly: IDR 399,000, billed every 12 months.
+## 1. Upload website ke GitHub Pages
+Ekstrak ZIP ini, lalu upload seluruh isi folder ke root repository GitHub Pages. Pastikan `index.html`, `admin.html`, `admin.js`, `admin.css`, `app.js`, `style.css`, dan `config.js` berada di root.
 
-## Cloudflare setup (required before checkout can work)
-1. Create a Cloudflare D1 database named `swift-invoice-premium`.
-2. Open the D1 console and execute all SQL in `schema.sql`.
-3. Create a Cloudflare Worker. Upload/deploy `worker.js` as the Worker entry point.
-4. Add a D1 binding named `DB` pointing to the database you created.
-5. Add Worker variable `FRONTEND_URL` with the exact HTTPS GitHub Pages origin, for example `https://USERNAME.github.io` or `https://USERNAME.github.io/REPOSITORY` only if that is the actual origin. Do not include a trailing slash.
-6. Add Worker secrets in Cloudflare: `XENDIT_SECRET_KEY` and `XENDIT_WEBHOOK_TOKEN`. Never put either secret in GitHub or `config.js`.
-7. Edit `config.js` and set `window.SWIFT_INVOICE_API` to the deployed Worker URL, e.g. `https://swift-invoice-premium.YOUR-SUBDOMAIN.workers.dev`.
-8. In Xendit Dashboard, set the Subscription webhook URL to `https://YOUR-WORKER-URL/api/webhook` and use the same callback verification token stored as `XENDIT_WEBHOOK_TOKEN`.
-9. Confirm the Xendit merchant account has Subscriptions enabled and at least one payment channel eligible for recurring / merchant-initiated transactions. Not every QRIS, bank transfer, or e-wallet method supports automatic recurring deductions.
+## 2. Siapkan Cloudflare D1
+1. Buat atau gunakan database D1 `swift-invoice-premium`.
+2. Jalankan seluruh isi `schema.sql` di D1 Console. SQL ini mempertahankan tabel langganan lama dan menambahkan tabel `invoice_templates`.
+3. Pastikan Worker memiliki binding D1 bernama `DB`.
 
-## How it works
-The Worker creates a Xendit Payment Session with `session_type: SUBSCRIPTION` and redirects customers to Xendit Hosted Checkout. Monthly uses a one-month interval; yearly uses a 12-month interval. Premium is activated only after the authenticated `recurring.plan.activated` webhook. Renewal success, failed cycles, and plan inactivation update the D1 subscription record. The browser checks the Worker status endpoint; the return URL alone never grants access.
+## 3. Siapkan Cloudflare R2
+1. Buat bucket bernama persis `swift-invoice-templates`.
+2. Pada Worker, tambahkan R2 bucket binding dengan variable name `TEMPLATES` dan pilih bucket tersebut.
+3. Bucket boleh tetap private: Worker mengirim gambar melalui `/api/templates/{id}/image`. Jangan membuat bucket publik.
 
-## Required testing before production
-Use Xendit test mode first. Verify: successful first activation, monthly renewal, yearly renewal schedule, failed cycle and retry, plan inactivation, duplicate webhook delivery, wrong webhook token, invalid email, and a customer who cancels checkout. Also test the invoice editor, 25 template buttons, all 11 language choices, currency formatting, item add/remove, logo, signature, invoice history, JSON import/export, and print-to-PDF on mobile and desktop.
+## 4. Atur Worker secrets dan variabel
+Secrets di Cloudflare Worker → Settings → Variables and Secrets:
+- `ADMIN_PASSWORD`: password admin kuat, minimal 16 karakter.
+- `SESSION_SECRET`: string acak rahasia panjang (minimal 32 karakter), berbeda dari password admin.
+- `XENDIT_SECRET_KEY`: secret lama Xendit (jika fitur langganan dipakai).
+- `XENDIT_WEBHOOK_TOKEN`: token webhook lama Xendit (jika fitur langganan dipakai).
+Variable biasa:
+- `FRONTEND_URL`: origin GitHub Pages persis, tanpa slash di akhir.
 
-## Important limitations
-- Xendit must approve and enable recurring payment capabilities for the merchant account. The Worker code cannot enable those capabilities by itself.
-- GitHub Pages hosts only the static website. The Worker and D1 database must be deployed separately.
-- Invoice drafts and history remain in each visitor's browser storage; this package does not create user accounts or cloud-sync invoices.
-- The Premium template lock in the browser is a user-interface restriction. The invoice generator itself is client-side; do not treat this as protection for confidential server-side assets.
-- Replace the contact email placeholder in `contact.html` with an address you control before public launch.
+JANGAN masukkan password admin atau secret ke `config.js`, HTML, atau GitHub. Jika menggunakan `wrangler secret put`, jalankan untuk setiap secret di atas.
+
+## 5. Deploy Worker dan hubungkan website
+1. Deploy `worker.js` ke Cloudflare Worker. Pastikan `wrangler.toml` memakai D1 ID milik Anda (ganti `REPLACE_WITH_D1_DATABASE_ID`) dan binding R2 `TEMPLATES` benar.
+2. Edit `config.js` dan isi `window.SWIFT_INVOICE_API` dengan URL Worker, contoh `https://swift-invoice-premium.nama-akun.workers.dev`.
+3. Deploy ulang GitHub Pages.
+4. Buka `https://alamat-website-anda/admin.html`, login dengan `ADMIN_PASSWORD`. Sesi admin berlaku 8 jam dan disimpan di sessionStorage browser.
+
+## 6. Cara menambahkan desain
+1. Siapkan desain invoice sebagai JPG, PNG, atau WebP (maksimum 8 MB). PDF belum dapat diunggah langsung; ekspor/rasterisasi setiap halaman PDF menjadi gambar terlebih dahulu.
+2. Sebaiknya gunakan desain latar bersih tanpa contoh teks/data.
+3. Isi nama, pilih orientasi, pilih field, lalu klik posisi awal pada gambar. Sesuaikan X/Y, lebar, ukuran huruf, warna, dan alignment.
+4. Klik **Terapkan pengaturan field** untuk menyimpan perubahan posisi, lalu **Terbitkan template**.
+5. Template baru akan tampil di galeri website setelah halaman dimuat ulang. Semua pengunjung mengambil katalog yang sama dari Worker.
+
+## Field yang tersedia
+`fromName`, `fromAddress`, `fromEmail`, `fromPhone`, `clientName`, `clientEmail`, `clientAddress`, `invoiceNo`, `issueDate`, `dueDate`, `reference`, `items`, `subtotal`, `discount`, `tax`, `total`, `notes`, `payment`.
+
+## Catatan penting dan batasan
+- Sistem ini mengunggah gambar desain sebagai latar, kemudian menempatkan teks/data faktur pada koordinat yang Anda atur. Ini bukan konversi otomatis PDF ke template; penempatan field tetap perlu disetel manual.
+- Untuk desain yang sudah berisi contoh nama, nominal, atau tabel, hapus contoh tersebut dari gambar sebelum upload agar tidak bertumpuk dengan data asli.
+- Ukuran gambar dan posisi dipertahankan secara proporsional di preview dan print. Hasil akhir tetap perlu diuji melalui dialog cetak browser (A4, margin none/default sesuai desain, background graphics aktif). Perbedaan printer/browser dapat memengaruhi hasil.
+- Galeri custom template mengambil data saat halaman dibuka. Pengguna perlu refresh untuk melihat template yang baru diterbitkan.
+- Admin route dilindungi token HMAC yang kedaluwarsa 8 jam. Batasi akses ke URL admin dan jaga rahasia Cloudflare.
+- Invoice pengguna tetap tersimpan lokal di browser, tidak diunggah ke server.
+- Paket tidak bisa mengaktifkan R2/D1 atau men-deploy Worker atas nama Anda; langkah Cloudflare di atas tetap wajib dilakukan.
+
+## Pengujian sebelum produksi
+1. Buka `/api/health` dan pastikan respons `ok:true`.
+2. Login di `/admin.html`; uji password salah dan benar.
+3. Upload gambar uji, atur beberapa posisi, terbitkan.
+4. Buka website melalui browser lain/perangkat lain; template yang sama harus muncul.
+5. Isi nama, klien, item, total; periksa preview lalu simpan PDF dengan background graphics aktif.
+6. Hapus template uji dari halaman admin.
+7. Uji kembali langganan Xendit (jika digunakan) dengan test mode sesuai dokumentasi Xendit.

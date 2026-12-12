@@ -12,11 +12,11 @@ const cleanOrigin = value => String(value || "").replace(/\/$/, "");
 const cors = origin => ({
   "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Vary": "Origin"
 });
-const json = (data, status, origin) => new Response(JSON.stringify(data), {
-  status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" }
+const json = (data, status, origin, extraHeaders = {}) => new Response(JSON.stringify(data), {
+  status, headers: { ...cors(origin), ...extraHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
 });
 const addMonths = (date, count) => {
   const d = new Date(date); const day = d.getUTCDate();
@@ -28,6 +28,36 @@ async function digest(value) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
+
+const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/") + "===".slice((s.length+3)%4)), c=>c.charCodeAt(0));
+async function signSession(payload, secret) {
+  const body=b64u(new TextEncoder().encode(JSON.stringify(payload)));
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(body)); return body+"."+b64u(sig);
+}
+async function validSession(token, secret) {
+  try { const [body,sig]=String(token||"").split("."); if(!body||!sig)return false;
+    const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);
+    if(!await crypto.subtle.verify("HMAC",key,fromB64u(sig),new TextEncoder().encode(body)))return false;
+    const p=JSON.parse(new TextDecoder().decode(fromB64u(body))); return p.admin===true && p.exp>Date.now();
+  } catch { return false; }
+}
+const safeId = () => crypto.randomUUID().replace(/-/g,"");
+const defaultFields = [
+ {key:"fromName",label:"Nama bisnis",x:8,y:8,w:42,fontSize:18,bold:true},
+ {key:"invoiceNo",label:"Nomor faktur",x:65,y:8,w:28,fontSize:18,bold:true},
+ {key:"fromAddress",label:"Alamat bisnis",x:8,y:15,w:42,fontSize:9},
+ {key:"fromEmail",label:"Email bisnis",x:8,y:20,w:42,fontSize:9},
+ {key:"clientName",label:"Nama klien",x:8,y:30,w:42,fontSize:12,bold:true},
+ {key:"clientAddress",label:"Alamat klien",x:8,y:35,w:42,fontSize:9},
+ {key:"issueDate",label:"Tanggal faktur",x:65,y:15,w:28,fontSize:10},
+ {key:"dueDate",label:"Jatuh tempo",x:65,y:20,w:28,fontSize:10},
+ {key:"items",label:"Daftar barang/jasa",x:8,y:45,w:84,fontSize:9},
+ {key:"total",label:"Total",x:65,y:82,w:28,fontSize:16,bold:true},
+ {key:"notes",label:"Catatan",x:8,y:86,w:52,fontSize:9}
+];
+
 export default {
   async fetch(req, env) {
     const configuredOrigin = cleanOrigin(env.FRONTEND_URL);
@@ -39,6 +69,76 @@ export default {
 
     if (url.pathname === "/api/health" && req.method === "GET")
       return json({ ok: true, service: "Swift Invoice Pro API" }, 200, origin);
+
+    // Public catalog. The template image is streamed through this Worker so the R2 bucket can stay private.
+    if (url.pathname === "/api/templates" && req.method === "GET") {
+      if (!env.DB) return json({ templates: [] }, 200, origin);
+      const rows = await env.DB.prepare("SELECT id,name,width,height,premium,fields_json FROM invoice_templates WHERE active=1 ORDER BY created_at DESC").all();
+      const templates = (rows.results || []).map(r => ({ id:r.id, name:r.name, width:r.width, height:r.height, premium:!!r.premium, fields:JSON.parse(r.fields_json), imageUrl:`${url.origin}/api/templates/${r.id}/image` }));
+      return json({ templates }, 200, origin, {"Cache-Control":"public, max-age=60"});
+    }
+    const imageMatch = url.pathname.match(/^\/api\/templates\/([a-f0-9]{32})\/image$/);
+    if (imageMatch && req.method === "GET") {
+      if (!env.TEMPLATES) return json({error:"R2 bucket binding TEMPLATES is missing."},503,origin);
+      const row = await env.DB?.prepare("SELECT image_key FROM invoice_templates WHERE id=? AND active=1").bind(imageMatch[1]).first();
+      if (!row) return new Response("Not found",{status:404,headers:cors(origin)});
+      const object = await env.TEMPLATES.get(row.image_key); if(!object)return new Response("Not found",{status:404,headers:cors(origin)});
+      const headers = new Headers(cors(origin)); object.writeHttpMetadata(headers); headers.set("Cache-Control","public, max-age=3600"); headers.set("ETag",object.httpEtag);
+      return new Response(object.body,{headers});
+    }
+    if (url.pathname === "/api/admin/login" && req.method === "POST") {
+      if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({error:"Set ADMIN_PASSWORD and SESSION_SECRET Worker secrets first."},503,origin);
+      let body; try{body=await req.json()}catch{return json({error:"Invalid JSON."},400,origin)}
+      const supplied=String(body.password||"");
+      const a=await digest(supplied),b=await digest(env.ADMIN_PASSWORD);
+      if(a!==b)return json({error:"Password admin salah."},401,origin);
+      const token=await signSession({admin:true,exp:Date.now()+8*60*60*1000},env.SESSION_SECRET);
+      return json({token,expiresIn:28800},200,origin);
+    }
+    if (url.pathname.startsWith("/api/admin/") && !url.pathname.endsWith("/login")) {
+      const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
+      if(!env.SESSION_SECRET || !await validSession(token,env.SESSION_SECRET))return json({error:"Sesi admin tidak valid atau kedaluwarsa. Silakan login lagi."},401,origin);
+      if(!env.DB || !env.TEMPLATES)return json({error:"Binding D1 DB atau R2 TEMPLATES belum dipasang."},503,origin);
+      if(url.pathname==="/api/admin/templates" && req.method==="POST"){
+        const form=await req.formData(); const file=form.get("image"); let meta;
+        try{meta=JSON.parse(String(form.get("metadata")||"{}"))}catch{return json({error:"Metadata template tidak valid."},400,origin)}
+        if(!(file instanceof File))return json({error:"Pilih file JPG atau PNG."},400,origin);
+        if(!["image/jpeg","image/png","image/webp"].includes(file.type))return json({error:"Format harus JPG, PNG, atau WebP."},400,origin);
+        if(file.size>8*1024*1024)return json({error:"Ukuran gambar maksimal 8 MB."},413,origin);
+        const name=String(meta.name||"").trim().slice(0,60); const width=Math.max(1,Math.min(3000,Number(meta.width)||794)); const height=Math.max(1,Math.min(4000,Number(meta.height)||1123));
+        if(!name)return json({error:"Nama template wajib diisi."},400,origin);
+        const allowed=new Set(["fromName","fromAddress","fromEmail","fromPhone","clientName","clientEmail","clientAddress","invoiceNo","issueDate","dueDate","reference","items","subtotal","discount","tax","total","notes","payment"]);
+        const fields=Array.isArray(meta.fields)?meta.fields.slice(0,30):defaultFields;
+        for(const f of fields){if(!allowed.has(f.key))return json({error:"Field tidak diizinkan: "+f.key},400,origin);f.x=Math.max(0,Math.min(100,Number(f.x)||0));f.y=Math.max(0,Math.min(100,Number(f.y)||0));f.w=Math.max(3,Math.min(100,Number(f.w)||20));f.fontSize=Math.max(6,Math.min(48,Number(f.fontSize)||10));f.align=["left","center","right"].includes(f.align)?f.align:"left";}
+        const id=safeId(),key=`templates/${id}.${file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg"}`,now=new Date().toISOString();
+        await env.TEMPLATES.put(key,file.stream(),{httpMetadata:{contentType:file.type,cacheControl:"public, max-age=3600"}});
+        try{await env.DB.prepare("INSERT INTO invoice_templates(id,name,image_key,width,height,premium,fields_json,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,1,?,?)").bind(id,name,key,width,height,meta.premium===false?0:1,JSON.stringify(fields),now,now).run();}
+        catch(e){await env.TEMPLATES.delete(key);throw e;}
+        return json({ok:true,id,name},201,origin);
+      }
+      const deleteMatch=url.pathname.match(/^\/api\/admin\/templates\/([a-f0-9]{32})$/);
+      if(deleteMatch && req.method==="DELETE"){
+        const row=await env.DB.prepare("SELECT image_key FROM invoice_templates WHERE id=?").bind(deleteMatch[1]).first();
+        if(!row)return json({error:"Template tidak ditemukan."},404,origin);
+        await env.DB.prepare("DELETE FROM invoice_templates WHERE id=?").bind(deleteMatch[1]).run(); await env.TEMPLATES.delete(row.image_key);
+        return json({ok:true},200,origin);
+      }
+      if(url.pathname==="/api/admin/templates" && req.method==="GET"){
+        const rows=await env.DB.prepare("SELECT id,name,width,height,premium,fields_json,created_at FROM invoice_templates ORDER BY created_at DESC").all();
+        return json({templates:(rows.results||[]).map(r=>({...r,fields:JSON.parse(r.fields_json)}))},200,origin);
+      }
+      const updateMatch=url.pathname.match(/^\/api\/admin\/templates\/([a-f0-9]{32})$/);
+      if(updateMatch && req.method==="PUT"){
+        let meta;try{meta=await req.json()}catch{return json({error:"Metadata JSON tidak valid."},400,origin)}
+        const allowed=new Set(["fromName","fromAddress","fromEmail","fromPhone","clientName","clientEmail","clientAddress","invoiceNo","issueDate","dueDate","reference","items","subtotal","discount","tax","total","notes","payment"]);
+        const fields=Array.isArray(meta.fields)?meta.fields.slice(0,30):[];
+        if(!String(meta.name||"").trim()||!fields.length)return json({error:"Nama dan minimal satu field wajib diisi."},400,origin);
+        for(const f of fields){if(!allowed.has(f.key))return json({error:"Field tidak diizinkan."},400,origin);f.x=Math.max(0,Math.min(100,Number(f.x)||0));f.y=Math.max(0,Math.min(100,Number(f.y)||0));f.w=Math.max(3,Math.min(100,Number(f.w)||20));f.fontSize=Math.max(6,Math.min(48,Number(f.fontSize)||10));f.align=["left","center","right"].includes(f.align)?f.align:"left";}
+        const result=await env.DB.prepare("UPDATE invoice_templates SET name=?,width=?,height=?,premium=?,fields_json=?,updated_at=? WHERE id=?").bind(String(meta.name).trim().slice(0,60),Math.max(1,Math.min(3000,Number(meta.width)||794)),Math.max(1,Math.min(4000,Number(meta.height)||1123)),meta.premium===false?0:1,JSON.stringify(fields),new Date().toISOString(),updateMatch[1]).run();
+        if(!result.meta?.changes)return json({error:"Template tidak ditemukan."},404,origin);
+        return json({ok:true},200,origin);
+      }
+    }
 
     if (url.pathname === "/api/subscribe" && req.method === "POST") {
       let body; try { body = await req.json(); } catch { return json({ error: "Invalid JSON." }, 400, origin); }

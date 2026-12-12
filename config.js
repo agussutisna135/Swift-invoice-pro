@@ -1,2 +1,2 @@
-/* Set this to the deployed Cloudflare Worker URL, e.g. https://swift-invoice-api.YOUR-SUBDOMAIN.workers.dev */
+/* Isi dengan URL Cloudflare Worker Anda, tanpa slash di akhir. */
 window.SWIFT_INVOICE_API = "";

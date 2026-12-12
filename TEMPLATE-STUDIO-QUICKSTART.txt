@@ -1,0 +1,9 @@
+PAKET TEMPLATE STUDIO SWIFT INVOICE PRO
+
+1. Upload seluruh isi ZIP ke root GitHub Pages.
+2. Ikuti DEPLOYMENT.md untuk D1 + R2 + Worker + secrets ADMIN_PASSWORD dan SESSION_SECRET.
+3. Ganti URL Worker di config.js.
+4. Buka /admin.html untuk login dan mengelola template bersama.
+5. Upload gambar JPG/PNG/WebP, atur posisi field, lalu terbitkan.
+
+PENTING: Jangan upload password atau secret Cloudflare ke GitHub. PDF harus diekspor menjadi gambar sebelum diunggah.
