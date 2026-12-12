@@ -5,7 +5,7 @@ A browser-based invoice generator for freelancers, small businesses, and compani
 ## Website features
 - 11 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic (RTL), Japanese, Simplified Chinese, Traditional Chinese, and Russian.
 - 28 currency formatting options (not live exchange-rate conversion).
-- 25 visually distinct invoice templates: 5 free and 20 Premium, each with its own layout, typography, header treatment, table styling, and totals presentation.
+- 25 invoice templates: 5 free and 20 Premium. The Premium series is mapped in order to pages 1–20 of the supplied invoice reference PDF, with individually styled headers, typography, tables, summaries, and page treatments.
 - SKU and Description are separate columns in the invoice preview and print/PDF output.
 - 12 business presets and 5 document types.
 - Business logo upload, signature canvas, line items, tax, percentage/fixed discount, notes, and payment details.
