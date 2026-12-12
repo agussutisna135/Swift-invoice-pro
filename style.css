@@ -1086,45 +1086,52 @@ img, canvas, svg, video { max-width: 100%; }
   body>*{display:none!important}
   body>#invoicePrintRoot{display:block!important}
   #invoicePrintRoot,#invoicePrintRoot *{visibility:visible!important}
+  /* Keep the print clone in normal document flow so long invoices can span pages. */
   #invoicePrintRoot{
     display:block!important;
-    position:absolute!important;
-    top:0!important;
-    left:0!important;
+    position:relative!important;
+    top:auto!important;
+    left:auto!important;
     width:210mm!important;
     max-width:210mm!important;
     min-width:210mm!important;
-    height:297mm!important;
-    min-height:297mm!important;
+    height:auto!important;
+    min-height:0!important;
     margin:0!important;
     padding:0!important;
     box-sizing:border-box!important;
     transform:none!important;
-    overflow:hidden!important;
+    overflow:visible!important;
     border-radius:0!important;
     box-shadow:none!important;
-    break-inside:avoid-page!important;
-    page-break-inside:avoid!important;
+    break-inside:auto!important;
+    page-break-inside:auto!important;
     -webkit-print-color-adjust:exact!important;
     print-color-adjust:exact!important;
   }
   #invoicePrintRoot .invoice-layout{
+    display:flex!important;
     width:100%!important;
     min-width:0!important;
     max-width:none!important;
-    min-height:267mm!important;
-    height:267mm!important;
+    min-height:0!important;
+    height:auto!important;
     padding:34px 38px 28px!important;
     box-sizing:border-box!important;
     overflow:visible!important;
-    break-inside:avoid-page!important;
-    page-break-inside:avoid!important;
+    break-inside:auto!important;
+    page-break-inside:auto!important;
   }
   #invoicePrintRoot .layout-head,
   #invoicePrintRoot .layout-bill,
-  #invoicePrintRoot .invoice-table-wrap,
-  #invoicePrintRoot .layout-bottom,
-  #invoicePrintRoot .summary{break-inside:avoid!important;page-break-inside:avoid!important}
+  #invoicePrintRoot .bill-card,
+  #invoicePrintRoot .reference-block,
+  #invoicePrintRoot .notes,
+  #invoicePrintRoot .summary,
+  #invoicePrintRoot .sign{
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+  }
   #invoicePrintRoot .invoice-table-wrap{width:100%!important;overflow:visible!important}
   #invoicePrintRoot .invoice-items-table{
     display:table!important;
@@ -1136,7 +1143,11 @@ img, canvas, svg, video { max-width: 100%; }
   }
   #invoicePrintRoot .invoice-items-table thead{display:table-header-group!important}
   #invoicePrintRoot .invoice-items-table tbody{display:table-row-group!important}
-  #invoicePrintRoot .invoice-items-table tr{display:table-row!important}
+  #invoicePrintRoot .invoice-items-table tr{
+    display:table-row!important;
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+  }
   #invoicePrintRoot .invoice-items-table th,
   #invoicePrintRoot .invoice-items-table td{
     display:table-cell!important;
@@ -1149,7 +1160,9 @@ img, canvas, svg, video { max-width: 100%; }
   #invoicePrintRoot .invoice-items-table td:before{content:none!important;display:none!important}
   #invoicePrintRoot .summary{width:270px!important;max-width:100%!important;margin-left:auto!important}
   #invoicePrintRoot .premium-preview-ribbon{display:none!important}
+  #invoicePrintRoot .invoice-footer{break-inside:avoid!important;page-break-inside:avoid!important}
 }
+
 
 /* ==========================================================
    PREMIUM REFERENCE SERIES — 20 hand-built layouts
