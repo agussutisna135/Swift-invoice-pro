@@ -1,0 +1,25 @@
+SWIFT INVOICE PRO — PACKAGE PERBAIKAN
+
+Perubahan:
+- Memperbaiki geometri preview agar elemen invoice tidak dipaksa ke kotak A4 portrait 794px.
+- Preview menggunakan ukuran kanvas dari JavaScript: template gratis portrait dan template Premium landscape.
+- Area stage preview dibuat fleksibel agar skala dihitung terhadap lebar layar yang tersedia.
+- Seluruh desain, 20 gambar JPG, dan pemetaan CSS dipertahankan.
+
+Pemeriksaan:
+- 20 referensi gambar premium-01.jpg s.d. premium-20.jpg ditemukan.
+- 20 file gambar tersedia di assets/premium-bg/.
+- app.js lolos pemeriksaan sintaks JavaScript (node --check).
+
+Deploy:
+1. Ekstrak ZIP ini.
+2. Buka folder Swift-invoice-pro-main.
+3. Unggah ISI folder tersebut ke root repository GitHub (bukan folder luarnya).
+4. Pastikan assets/premium-bg/ ikut terunggah.
+5. Jangan menghapus JPG yang ada di assets/premium-bg/.
+6. Setelah GitHub Pages selesai deploy, buka situs dan lakukan hard refresh / bersihkan cache browser.
+
+Catatan:
+- Paket ini mempertahankan mekanisme pembayaran dan konfigurasi yang sudah ada.
+- URL pembayaran, kredensial, dan konfigurasi backend tidak diubah atau diuji transaksi langsung.
+- Uji akhir pada perangkat dan dialog cetak/PDF tetap perlu dilakukan setelah deploy.
