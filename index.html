@@ -50,12 +50,12 @@
       <label data-i18n="documentType">Document type</label>
       <select id="documentType"><option>INVOICE</option><option>TAX INVOICE</option><option>PROFORMA INVOICE</option><option>RECEIPT</option><option>ESTIMATE / QUOTE</option></select>
       <section class="premium-panel" aria-labelledby="premiumTitle">
-        <div class="premium-heading"><span class="premium-kicker">SWIFT INVOICE PRO</span><h3 id="premiumTitle">Unlock Premium</h3><p>5 free templates included. Upgrade to unlock 20 professional templates.</p></div>
+        <div class="premium-heading"><span class="premium-kicker">SWIFT INVOICE PRO</span><h3 id="premiumTitle" data-i18n="premiumTitle">Unlock Premium</h3><p id="premiumIntro" data-i18n="premiumIntro">5 free templates included. Upgrade to unlock 20 professional templates.</p></div>
         <div class="premium-prices">
-          <article class="premium-price"><strong>Monthly</strong><b>Rp49.000</b><small>Automatically renews every month</small><button type="button" class="premium-buy" data-plan="monthly">Subscribe monthly</button></article>
-          <article class="premium-price featured"><strong>Yearly</strong><b>Rp399.000</b><small>Automatically renews every year</small><button type="button" class="premium-buy" data-plan="yearly">Subscribe yearly</button></article>
+          <article class="premium-price"><strong data-i18n="premiumMonthly">Monthly</strong><b>Rp49.000</b><small data-i18n="premiumMonthlyNote">Automatically renews every month</small><button type="button" class="premium-buy" data-plan="monthly" data-i18n="premiumSubscribeMonthly">Subscribe monthly</button></article>
+          <article class="premium-price featured"><strong data-i18n="premiumYearly">Yearly</strong><b>Rp399.000</b><small data-i18n="premiumYearlyNote">Automatically renews every year</small><button type="button" class="premium-buy" data-plan="yearly" data-i18n="premiumSubscribeYearly">Subscribe yearly</button></article>
         </div>
-        <p class="premium-note">Secure recurring checkout powered by Xendit. Cancelation and billing terms are shown during checkout.</p>
+        <p class="premium-note" id="premiumNote" data-i18n="premiumNote">Secure recurring checkout powered by Xendit. Cancellation and billing terms are shown during checkout.</p>
         <p id="premiumStatus" role="status" aria-live="polite"></p>
       </section>
       <label data-i18n="template">Design template</label>
