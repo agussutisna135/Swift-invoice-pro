@@ -4,8 +4,8 @@
  * D1 binding: DB
  */
 const PLANS = {
-  monthly: { amount: 29000, interval_count: 1, label: "Monthly" },
-  yearly: { amount: 249000, interval_count: 12, label: "Yearly" }
+  monthly: { amount: 49000, interval_count: 1, label: "Monthly" },
+  yearly: { amount: 399000, interval_count: 12, label: "Yearly" }
 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SUPPORTED_LOCALES = new Set(["en", "id", "es", "fr", "de", "pt", "ar", "ja", "zh", "ru"]);

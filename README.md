@@ -12,10 +12,10 @@ A browser-based invoice generator for freelancers, independent professionals and
 - Responsive interface and informational pages.
 
 ## Premium pricing (launch pricing)
-- Monthly: IDR 29,000, recurring monthly.
-- Yearly: IDR 249,000, recurring every 12 months.
+- Monthly: IDR 49,000, recurring monthly.
+- Yearly: IDR 399,000, recurring every 12 months.
 - Subscription billing is currently configured in IDR through the configured Xendit merchant account. The selected invoice currency is independent of the subscription currency.
-- The yearly plan is approximately 28.4% less than 12 monthly payments at the listed monthly price.
+- The yearly plan is approximately 32.1% less than 12 monthly payments at the listed monthly price.
 
 ## Data and service boundaries
 - Invoice details, logos, drafts and history stay in the visitor's browser storage. There are no user accounts, cloud invoice storage, cross-device sync or team workspaces in this release.

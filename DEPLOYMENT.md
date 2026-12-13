@@ -6,8 +6,8 @@ Upload the website files in this package to the root of the GitHub repository. K
 ## Premium launch pricing
 - Free: 5 templates.
 - Premium: 20 additional templates.
-- Monthly: IDR 29,000, billed monthly.
-- Yearly: IDR 249,000, billed every 12 months.
+- Monthly: IDR 49,000, billed monthly.
+- Yearly: IDR 399,000, billed every 12 months.
 - Subscription billing is IDR-only in this deployment. The currency selector inside the invoice editor is for invoice formatting only and does not change the subscription charge.
 
 ## Cloudflare setup (required for checkout)
