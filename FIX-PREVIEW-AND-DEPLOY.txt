@@ -1,25 +1,30 @@
-SWIFT INVOICE PRO — PACKAGE PERBAIKAN
+SWIFT INVOICE PRO — CATATAN PEMBARUAN v4
 
-Perubahan:
-- Memperbaiki geometri preview agar elemen invoice tidak dipaksa ke kotak A4 portrait 794px.
-- Preview menggunakan ukuran kanvas dari JavaScript: template gratis portrait dan template Premium landscape.
-- Area stage preview dibuat fleksibel agar skala dihitung terhadap lebar layar yang tersedia.
-- Seluruh desain, 20 gambar JPG, dan pemetaan CSS dipertahankan.
+Isi pembaruan:
+- Harga Premium bulanan diperbarui menjadi Rp49.000.
+- Harga Premium tahunan diperbarui menjadi Rp399.000.
+- Nilai harga pada teks statis dan seluruh terjemahan yang memiliki label harga disamakan.
+- Kolom SKU dan Deskripsi tetap berupa dua kolom tabel terpisah; garis pemisah, lebar kolom, jarak teks, dan pembungkusan teks diperjelas.
+- Aturan pemisahan SKU/Deskripsi berlaku untuk preview dan aturan cetak.
+- Background visual template Premium dibuat dengan CSS di premium-design.css. Paket ini tidak membutuhkan folder gambar premium eksternal.
 
-Pemeriksaan:
-- 20 referensi gambar premium-01.jpg s.d. premium-20.jpg ditemukan.
-- 20 file gambar tersedia di assets/premium-bg/.
-- app.js lolos pemeriksaan sintaks JavaScript (node --check).
+Pemeriksaan teknis yang dilakukan:
+- 23 file proyek tersedia di dalam ZIP.
+- app.js, premium.js, config.js, dan worker.js lolos pemeriksaan sintaks JavaScript.
+- style.css dan premium-design.css lolos pemeriksaan parsing CSS.
+- Tidak ditemukan lagi harga lama Rp29.000/Rp29,000 atau Rp249.000/Rp249,000 pada app.js dan index.html.
+- Struktur sumber invoice masih menghasilkan sel tabel terpisah untuk SKU dan Deskripsi.
 
-Deploy:
-1. Ekstrak ZIP ini.
+Batas pemeriksaan:
+- Pengujian browser langsung dan dialog cetak/PDF belum berhasil dijalankan di lingkungan pemeriksaan ini.
+- Transaksi Xendit langsung, webhook, dan perpanjangan otomatis tidak diuji atau diubah oleh pembaruan visual ini.
+- Setelah unggah ke GitHub Pages, periksa preview invoice dan hasil cetak/PDF pada browser yang digunakan.
+
+Cara memasang:
+1. Unduh dan ekstrak ZIP.
 2. Buka folder Swift-invoice-pro-main.
-3. Unggah ISI folder tersebut ke root repository GitHub (bukan folder luarnya).
-4. Pastikan assets/premium-bg/ ikut terunggah.
-5. Jangan menghapus JPG yang ada di assets/premium-bg/.
-6. Setelah GitHub Pages selesai deploy, buka situs dan lakukan hard refresh / bersihkan cache browser.
+3. Unggah/replace isi folder tersebut ke root repository GitHub.
+4. Pastikan file index.html, app.js, style.css, premium-design.css, premium.js, config.js, worker.js, dan file pendukung lain ikut terunggah.
+5. Tunggu GitHub Pages selesai deploy, lalu lakukan hard refresh.
 
-Catatan:
-- Paket ini mempertahankan mekanisme pembayaran dan konfigurasi yang sudah ada.
-- URL pembayaran, kredensial, dan konfigurasi backend tidak diubah atau diuji transaksi langsung.
-- Uji akhir pada perangkat dan dialog cetak/PDF tetap perlu dilakukan setelah deploy.
+Jangan menghapus file proyek lama secara manual sebelum memastikan seluruh isi ZIP baru sudah berhasil diunggah.
