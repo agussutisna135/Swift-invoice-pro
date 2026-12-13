@@ -383,7 +383,7 @@ img, canvas, svg, video { max-width: 100%; }
 .premium-price b{font-size:1.3rem}.premium-price small{color:#667085;min-height:34px}
 .premium-buy{border:0;border-radius:8px;padding:10px;background:#5145cd;color:white;font-weight:700;cursor:pointer}
 .template[data-template]:nth-child(n+6){position:relative}
-.template.is-locked{opacity:.78}.template.is-locked::after{content:" 🔒 PREMIUM";font-size:.66em;font-weight:800;color:#6956cb;margin-left:5px}
+.template.is-locked{opacity:1}
 @media(max-width:420px){.premium-prices{grid-template-columns:1fr}}
 
 /* ==========================================================
@@ -1826,3 +1826,38 @@ img, canvas, svg, video { max-width: 100%; }
  .invoice .invoice-items-table th,.invoice .invoice-items-table td{overflow-wrap:anywhere!important;}
  .invoice .head-corporate,.invoice .head-rose,.invoice .head-editorial,.invoice .head-banner,.invoice .head-violet,.invoice .head-stacked,.invoice .head-asymmetric,.invoice .head-midnight,.invoice .head-cobalt,.invoice .invoice-sidebar,.invoice .grand,.invoice .invoice-items-table th{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
 }
+
+/* 2026-12-13: clear plan and template tier labels */
+.plan-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 20px;align-items:stretch}
+.plan-card{position:relative;min-width:0;padding:16px 15px 14px;border:1px solid #dfe3ed;border-radius:15px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.plan-card h4{margin:8px 0 0;font-size:1rem;color:#182033}
+.plan-badge{display:inline-flex;align-self:flex-start;align-items:center;min-height:25px;padding:4px 9px;border-radius:999px;font-size:.68rem;font-weight:900;letter-spacing:.07em}
+.free-badge{color:#166534;background:#dcfce7}
+.premium-badge{color:#5b43c7;background:#eee9ff}
+.plan-price{font-size:1.55rem;font-weight:900;letter-spacing:-.04em;color:#172033;margin:2px 0}
+.plan-card ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:7px}
+.plan-card li{position:relative;padding-left:21px;font-size:.82rem;line-height:1.4;color:#475467}
+.plan-card li:before{content:"✓";position:absolute;left:0;top:0;color:#16a34a;font-weight:900}
+.plan-premium{border:1.5px solid #7966e8;background:linear-gradient(155deg,#fff 0%,#faf9ff 100%);box-shadow:0 8px 22px rgba(81,69,205,.08)}
+.plan-premium li:before{content:"✦";color:#7257d5}
+.plan-extra{font-size:.78rem;color:#6b5bc2;margin:0;line-height:1.4}
+.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.template.template-card{position:relative;min-height:62px;padding:22px 8px 9px;border-radius:11px;font-size:11px;font-weight:750;line-height:1.25;text-align:center;overflow:hidden}
+.template.template-card[data-tier="free"]:before{content:"✓ GRATIS";position:absolute;top:0;left:0;right:0;padding:4px 3px;background:#e7f8ed;color:#167344;font-size:8px;font-weight:900;letter-spacing:.07em}
+.template.template-card[data-tier="premium"]:before{content:"🔒 PREMIUM";position:absolute;top:0;left:0;right:0;padding:4px 3px;background:#f0ebff;color:#6048bd;font-size:8px;font-weight:900;letter-spacing:.07em}
+.template.template-card[data-tier="premium"].is-locked{opacity:1;border-color:#ded7f8;background:#fcfbff}
+.template.template-card[data-tier="premium"].is-locked:after{content:"🔒";position:absolute;right:7px;bottom:5px;font-size:12px}
+.template.template-card.active{box-shadow:0 0 0 2px rgba(37,99,235,.12)}
+.template.template-card[data-tier="premium"].active{border-color:#7158d5;background:#f7f4ff;color:#5037b0}
+@media(max-width:520px){.plan-comparison{grid-template-columns:1fr}.plan-card{padding:14px}.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep invoice table headings and their data columns on identical tracks. */
+.invoice .invoice-items-table{width:100%;table-layout:fixed;border-collapse:collapse;border-spacing:0}
+.invoice .invoice-items-table th,.invoice .invoice-items-table td{box-sizing:border-box;padding:9px 7px;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.invoice .invoice-items-table th:nth-child(1),.invoice .invoice-items-table td:nth-child(1){width:10%;text-align:left}
+.invoice .invoice-items-table th:nth-child(2),.invoice .invoice-items-table td:nth-child(2){width:34%;text-align:left}
+.invoice .invoice-items-table th:nth-child(3),.invoice .invoice-items-table td:nth-child(3){width:9%;text-align:right}
+.invoice .invoice-items-table th:nth-child(4),.invoice .invoice-items-table td:nth-child(4){width:10%;text-align:center}
+.invoice .invoice-items-table th:nth-child(5),.invoice .invoice-items-table td:nth-child(5){width:17%;text-align:right}
+.invoice .invoice-items-table th:nth-child(6),.invoice .invoice-items-table td:nth-child(6){width:20%;text-align:right}
+.invoice .invoice-items-table thead th{font-size:clamp(7px,1vw,9px);line-height:1.25}
+.invoice .invoice-items-table tbody td{font-size:clamp(8px,1.1vw,10px);line-height:1.35}
