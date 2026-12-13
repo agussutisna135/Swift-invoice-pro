@@ -528,3 +528,22 @@
  .invoice.sidebar .invoice-layout .invoice-sidebar{padding:12px}
  .invoice.midnight .invoice-layout{padding:14px!important}
 }
+
+/* PREMIUM 20 — full-page visual backgrounds (v2)
+   Adds visible page-level artwork so Premium sheets no longer look plain.
+   Invoice data and calculation markup remain untouched. */
+.invoice.corporate,.invoice.cobalt,.invoice.banner,.invoice.asymmetric,.invoice.stacked,.invoice.compact,.invoice.bottom,.invoice.columns{padding:22px!important;border:1px solid #d8e2ee!important;border-radius:14px!important;background:linear-gradient(145deg,#eaf2fb 0%,#f8fbff 42%,#dce8f5 100%)!important;box-shadow:0 12px 32px rgba(28,55,86,.12)}
+.invoice.copper,.invoice.elegant,.invoice.sand,.invoice.letterhead{padding:22px!important;border:1px solid #e5d5bd!important;border-radius:12px!important;background:radial-gradient(ellipse at 8% 5%,#f3dfc9 0,transparent 34%),linear-gradient(135deg,#fffaf1 0%,#f2e8d8 100%)!important;box-shadow:0 12px 30px rgba(104,75,39,.12)}
+.invoice.rose,.invoice.violet,.invoice.editorial{padding:22px!important;border:1px solid #ead8e7!important;border-radius:14px!important;background:radial-gradient(ellipse at 92% 8%,#f2dff0 0,transparent 36%),linear-gradient(140deg,#fff5f8 0%,#f1eefb 100%)!important;box-shadow:0 12px 30px rgba(103,65,108,.12)}
+.invoice.emerald,.invoice.centered{padding:22px!important;border:1px solid #d0e4d8!important;border-radius:12px!important;background:radial-gradient(ellipse at 8% 95%,#d9eee0 0,transparent 38%),linear-gradient(135deg,#f4fbf5 0%,#e4f1e9 100%)!important;box-shadow:0 12px 30px rgba(39,91,65,.11)}
+.invoice.mono{padding:22px!important;border:2px solid #222!important;border-radius:0!important;background:repeating-linear-gradient(0deg,#f7f7f7 0,#f7f7f7 1px,#fff 1px,#fff 26px)!important;box-shadow:8px 8px 0 #d7d7d7!important}
+.invoice.midnight{padding:22px!important;border:1px solid #746348!important;border-radius:12px!important;background:radial-gradient(ellipse at 85% 0%,#39404d 0,transparent 42%),linear-gradient(145deg,#11151d 0%,#242832 100%)!important;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.invoice.sidebar{padding:18px!important;border:1px solid #b9c9dc!important;border-radius:12px!important;background:linear-gradient(135deg,#dce8f4 0%,#f5f8fc 52%,#d4e1ef 100%)!important;box-shadow:0 12px 30px rgba(27,55,87,.15)}
+.invoice .invoice-layout{border-radius:7px}
+.invoice.midnight .invoice-layout{background:transparent!important}
+.invoice.banner .invoice-layout,.invoice.asymmetric .invoice-layout,.invoice.stacked .invoice-layout,.invoice.bottom .invoice-layout{background:rgba(255,255,255,.94);padding:16px;border-radius:8px}
+.invoice.midnight .invoice-layout{padding:8px}
+.invoice.corporate .invoice-layout,.invoice.cobalt .invoice-layout,.invoice.copper .invoice-layout,.invoice.elegant .invoice-layout,.invoice.rose .invoice-layout,.invoice.violet .invoice-layout,.invoice.sand .invoice-layout,.invoice.emerald .invoice-layout,.invoice.mono .invoice-layout,.invoice.centered .invoice-layout,.invoice.editorial .invoice-layout,.invoice.letterhead .invoice-layout,.invoice.columns .invoice-layout,.invoice.compact .invoice-layout{background:rgba(255,255,255,.88);padding:16px;border-radius:8px}
+@media print{
+ .invoice.corporate,.invoice.cobalt,.invoice.banner,.invoice.asymmetric,.invoice.stacked,.invoice.compact,.invoice.bottom,.invoice.columns,.invoice.copper,.invoice.elegant,.invoice.sand,.invoice.letterhead,.invoice.rose,.invoice.violet,.invoice.editorial,.invoice.emerald,.invoice.centered,.invoice.mono,.invoice.midnight,.invoice.sidebar{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-shadow:none!important}
+}
