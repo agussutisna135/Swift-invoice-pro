@@ -1,0 +1,21 @@
+SWIFT INVOICE PRO — PEMBARUAN PREMIUM BERDASARKAN KATEGORI
+
+Perubahan pada paket ini:
+1. Mengaktifkan premium-design.css pada halaman utama.
+2. Menambahkan rekomendasi template Premium berdasarkan 12 kategori bisnis.
+3. Template yang direkomendasikan diberi penanda "COCOK" saat bahasa Indonesia dipilih, atau "MATCH" untuk bahasa lain.
+4. Semua 20 template Premium tetap tersedia untuk dipilih secara manual.
+5. Lima template Gratis, sistem langganan/pembayaran, kalkulasi, formulir invoice, dan alur ekspor PDF tidak sengaja diubah.
+6. Cache-buster CSS/JS diperbarui agar browser mengambil file terbaru.
+
+CARA MEMASANG:
+- Cadangkan repository GitHub lama terlebih dahulu.
+- Ekstrak ZIP ini.
+- Unggah/replace isi folder Swift-invoice-pro-main ke root repository GitHub yang sama.
+- Pastikan index.html, app.js, style.css, premium-design.css, premium.js, dan file lainnya berada di root repository (bukan di dalam folder bersarang).
+- Commit perubahan, lalu tunggu GitHub Pages selesai deploy.
+- Buka website dan lakukan hard refresh / bersihkan cache jika masih melihat versi lama.
+
+CATATAN:
+Paket ini memperbarui pemetaan rekomendasi kategori dan memuat lapisan CSS Premium yang sudah ada di repository.
+Gambar poster/preview yang dibuat sebelumnya bukan file template HTML yang bisa diisi otomatis, sehingga tidak digunakan sebagai background invoice.
