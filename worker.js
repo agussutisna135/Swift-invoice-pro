@@ -1,7 +1,7 @@
-/** Swift Invoice Pro — Cloudflare Worker / Xendit recurring subscriptions.
- * Secrets: XENDIT_SECRET_KEY, XENDIT_WEBHOOK_TOKEN
- * Vars: FRONTEND_URL (exact https://... GitHub Pages origin)
- * D1 binding: DB
+/** Swift Invoice Pro — Cloudflare Worker / PayPal Subscriptions.
+ * Sandbox-first implementation. Secrets: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID.
+ * Vars: FRONTEND_URL, PAYPAL_API_BASE, PAYPAL_MONTHLY_PLAN_ID, PAYPAL_YEARLY_PLAN_ID.
+ * D1 binding: DB. Never expose PayPal secrets in GitHub Pages.
  */
 const PLANS = {
   monthly: { amount: 49000, interval_count: 1, label: "Monthly" },
@@ -25,9 +25,41 @@ const addMonths = (date, count) => {
   const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
   d.setUTCDate(Math.min(day, last)); return d;
 };
-async function digest(value) {
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
+async function paypalRequest(env, path, options = {}) {
+  const base = String(env.PAYPAL_API_BASE || "https://api-m.sandbox.paypal.com").replace(/\/$/, "");
+  if (!["https://api-m.sandbox.paypal.com", "https://api-m.paypal.com"].includes(base))
+    throw new Error("PAYPAL_API_BASE must be the official PayPal Sandbox or Live API host.");
+  if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_CLIENT_SECRET) throw new Error("PayPal credentials are not configured.");
+  const auth = await fetch(`${base}/v1/oauth2/token`, {
+    method: "POST",
+    headers: { "Authorization": `Basic ${btoa(`${env.PAYPAL_CLIENT_ID}:${env.PAYPAL_CLIENT_SECRET}`)}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials"
+  });
+  const authData = await auth.json();
+  if (!auth.ok || !authData.access_token) throw new Error("Could not authenticate with PayPal.");
+  const response = await fetch(`${base}${path}`, {
+    ...options,
+    headers: { "Authorization": `Bearer ${authData.access_token}`, "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || data.details?.[0]?.description || "PayPal request failed.");
+  return data;
+}
+async function verifyPayPalWebhook(req, env, event) {
+  const headers = req.headers;
+  const required = {
+    auth_algo: headers.get("paypal-auth-algo"),
+    cert_url: headers.get("paypal-cert-url"),
+    transmission_id: headers.get("paypal-transmission-id"),
+    transmission_sig: headers.get("paypal-transmission-sig"),
+    transmission_time: headers.get("paypal-transmission-time")
+  };
+  if (Object.values(required).some(v => !v) || !env.PAYPAL_WEBHOOK_ID) return false;
+  const result = await paypalRequest(env, "/v1/notifications/verify-webhook-signature", {
+    method: "POST",
+    body: JSON.stringify({ ...required, webhook_id: env.PAYPAL_WEBHOOK_ID, webhook_event: event })
+  });
+  return result.verification_status === "SUCCESS";
 }
 export default {
   async fetch(req, env) {
@@ -39,125 +71,100 @@ export default {
     const url = new URL(req.url);
 
     if (url.pathname === "/api/health" && req.method === "GET")
-      return json({ ok: true, service: "Swift Invoice Pro API" }, 200, origin);
+      return json({ ok: true, service: "Swift Invoice Pro API", payment: "PayPal Sandbox" }, 200, origin);
 
     if (url.pathname === "/api/subscribe" && req.method === "POST") {
       let body; try { body = await req.json(); } catch { return json({ error: "Invalid JSON." }, 400, origin); }
-      const planKey = String(body.plan || ""); const plan = PLANS[planKey];
+      const planKey = String(body.plan || "");
+      const plan = PLANS[planKey];
       const email = String(body.email || "").trim().toLowerCase();
       const requestedLocale = String(body.locale || "en").toLowerCase().slice(0, 2);
       const checkoutLocale = SUPPORTED_LOCALES.has(requestedLocale) ? requestedLocale : "en";
+      const paypalPlanId = planKey === "monthly" ? env.PAYPAL_MONTHLY_PLAN_ID : env.PAYPAL_YEARLY_PLAN_ID;
       if (!plan || !EMAIL_RE.test(email) || email.length > 50) return json({ error: "Choose a valid plan and email address." }, 400, origin);
-      if (!env.XENDIT_SECRET_KEY) return json({ error: "Payment service is not configured yet." }, 503, origin);
+      if (!paypalPlanId) return json({ error: "Create the matching PayPal Sandbox subscription plan and configure its plan ID first." }, 503, origin);
       if (!env.DB) return json({ error: "Subscription database is not configured yet." }, 503, origin);
       if (!configuredOrigin || !/^https:\/\//.test(configuredOrigin)) return json({ error: "Set FRONTEND_URL to your HTTPS GitHub Pages URL." }, 503, origin);
 
       const reference = `SIP-${crypto.randomUUID()}`;
-      const now = new Date();
-      // Payment Session subscription schedules support MONTH intervals; yearly is every 12 months.
-      const anchor = new Date(now.getTime() + 10 * 60 * 1000);
-      if (anchor.getUTCDate() > 28) anchor.setUTCMonth(anchor.getUTCMonth() + 1);
-      anchor.setUTCDate(Math.min(anchor.getUTCDate(), 28));
-      const anchorDate = anchor.toISOString();
+      const now = new Date().toISOString();
       await env.DB.prepare(`INSERT INTO subscriptions
-        (reference_id, customer_email, plan, amount, currency, status, current_period_end, created_at, updated_at)
-        VALUES (?, ?, ?, ?, 'IDR', 'PENDING', NULL, ?, ?)`)
-        .bind(reference, email, planKey, plan.amount, now.toISOString(), now.toISOString()).run();
+        (reference_id, customer_email, plan, amount, currency, paypal_plan_id, status, current_period_end, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 'IDR', ?, 'PENDING', NULL, ?, ?)`)
+        .bind(reference, email, planKey, plan.amount, paypalPlanId, now, now).run();
 
-      const payload = {
-        reference_id: reference,
-        session_type: "SUBSCRIPTION",
-        mode: "PAYMENT_LINK",
-        amount: plan.amount,
-        currency: "IDR",
-        country: "ID",
-        customer: {
-          reference_id: reference.replace(/[^A-Za-z0-9]/g, ""),
-          type: "INDIVIDUAL",
-          email,
-          individual_detail: { given_names: "Swift Customer" }
-        },
-        locale: checkoutLocale,
-        description: `Swift Invoice Pro ${plan.label} Premium Subscription`,
-        subscription: {
-          schedule: {
-            interval: "MONTH",
-            interval_count: plan.interval_count,
-            anchor_date: anchorDate,
-            retry_interval: "DAY",
-            retry_interval_count: 1,
-            total_retry: 3,
-            failed_attempt_notifications: [1, 2, 3]
-          },
-          failed_cycle_action: "RESUME",
-          payment_link_for_failed_attempt: true
-        },
-        success_return_url: `${configuredOrigin}/?subscription=success&reference=${encodeURIComponent(reference)}`,
-        cancel_return_url: `${configuredOrigin}/?subscription=cancelled&reference=${encodeURIComponent(reference)}`
-      };
       try {
-        const response = await fetch("https://api.xendit.co/sessions", {
+        const subscription = await paypalRequest(env, "/v1/billing/subscriptions", {
           method: "POST",
-          headers: {
-            "Authorization": `Basic ${btoa(`${env.XENDIT_SECRET_KEY}:`)}`,
-            "Content-Type": "application/json",
-            "api-version": "2026-01-01"
-          },
-          body: JSON.stringify(payload)
+          headers: { "PayPal-Request-Id": reference },
+          body: JSON.stringify({
+            plan_id: paypalPlanId,
+            custom_id: reference,
+            subscriber: { email_address: email },
+            application_context: {
+              brand_name: "Swift Invoice Pro",
+              locale: checkoutLocale,
+              user_action: "SUBSCRIBE_NOW",
+              shipping_preference: "NO_SHIPPING",
+              return_url: `${configuredOrigin}/?subscription=success&reference=${encodeURIComponent(reference)}`,
+              cancel_url: `${configuredOrigin}/?subscription=cancelled&reference=${encodeURIComponent(reference)}`
+            }
+          })
         });
-        const result = await response.json();
-        if (!response.ok || !result.payment_link_url) {
-          await env.DB.prepare("UPDATE subscriptions SET status='FAILED', updated_at=? WHERE reference_id=?")
-            .bind(new Date().toISOString(), reference).run();
-          return json({ error: result.message || result.error_code || "Xendit could not create the checkout session. Check your account's recurring payment eligibility and enabled channels." }, 502, origin);
-        }
-        await env.DB.prepare("UPDATE subscriptions SET xendit_plan_id=?, updated_at=? WHERE reference_id=?")
-          .bind(result.recurring_plan_id || null, new Date().toISOString(), reference).run();
-        return json({ checkout_url: result.payment_link_url, reference }, 200, origin);
+        const approve = (subscription.links || []).find(link => link.rel === "approve")?.href;
+        if (!subscription.id || !approve) throw new Error("PayPal did not return an approval link.");
+        await env.DB.prepare("UPDATE subscriptions SET paypal_subscription_id=?, updated_at=? WHERE reference_id=?")
+          .bind(subscription.id, new Date().toISOString(), reference).run();
+        return json({ checkout_url: approve, reference }, 200, origin);
       } catch (error) {
         await env.DB.prepare("UPDATE subscriptions SET status='FAILED', updated_at=? WHERE reference_id=?")
           .bind(new Date().toISOString(), reference).run();
-        return json({ error: "Could not connect to Xendit. Please try again." }, 502, origin);
+        return json({ error: error.message || "Could not create PayPal checkout. Check Sandbox plan configuration." }, 502, origin);
       }
     }
 
     if (url.pathname === "/api/webhook" && req.method === "POST") {
-      const token = req.headers.get("x-callback-token");
-      if (!env.XENDIT_WEBHOOK_TOKEN || token !== env.XENDIT_WEBHOOK_TOKEN) return json({ error: "Unauthorized webhook." }, 401, origin);
       let event; try { event = await req.json(); } catch { return json({ error: "Invalid webhook JSON." }, 400, origin); }
       if (!env.DB) return json({ error: "Database unavailable." }, 503, origin);
-      const eventType = String(event.event || "");
-      const data = event.data || {};
-      const reference = String(data.reference_id || "");
-      if (!reference) return json({ received: true, ignored: true }, 200, origin);
-      const eventObjectId = data.id || data.plan_id || data.payment_session_id || data.cycle_id || event.id || event.created || "unknown";
-      const eventKey = await digest(`${eventType}|${reference}|${eventObjectId}`);
+      try {
+        if (!await verifyPayPalWebhook(req, env, event)) return json({ error: "PayPal webhook signature verification failed." }, 401, origin);
+      } catch {
+        return json({ error: "Could not verify PayPal webhook." }, 502, origin);
+      }
+      const eventType = String(event.event_type || "");
+      const resource = event.resource || {};
+      const subscriptionId = String(resource.billing_agreement_id || resource.id || "");
+      if (!subscriptionId) return json({ received: true, ignored: true }, 200, origin);
+      const eventId = String(event.id || `${eventType}:${subscriptionId}:${event.create_time || ""}`);
       const inserted = await env.DB.prepare("INSERT OR IGNORE INTO webhook_events (event_id,event_type,received_at,processed) VALUES (?,?,?,0)")
-        .bind(eventKey, eventType, new Date().toISOString()).run();
+        .bind(eventId, eventType, new Date().toISOString()).run();
       if (!inserted.meta?.changes) return json({ received: true, duplicate: true }, 200, origin);
 
-      const row = await env.DB.prepare("SELECT plan FROM subscriptions WHERE reference_id=?").bind(reference).first();
+      const row = await env.DB.prepare("SELECT reference_id, plan, status, current_period_end FROM subscriptions WHERE paypal_subscription_id=?")
+        .bind(subscriptionId).first();
       if (!row) {
-        await env.DB.prepare("UPDATE webhook_events SET processed=1 WHERE event_id=?").bind(eventKey).run();
+        await env.DB.prepare("UPDATE webhook_events SET processed=1 WHERE event_id=?").bind(eventId).run();
         return json({ received: true, ignored: true }, 200, origin);
       }
       const now = new Date();
-      if (eventType === "recurring.plan.activated") {
-        const end = addMonths(now, PLANS[row.plan].interval_count).toISOString();
-        await env.DB.prepare("UPDATE subscriptions SET status='ACTIVE', current_period_end=?, xendit_plan_id=COALESCE(?,xendit_plan_id), updated_at=? WHERE reference_id=?")
-          .bind(end, data.id || null, now.toISOString(), reference).run();
-      } else if (eventType === "recurring.cycle.succeeded") {
-        const end = addMonths(now, PLANS[row.plan].interval_count).toISOString();
-        await env.DB.prepare("UPDATE subscriptions SET status='ACTIVE', current_period_end=?, updated_at=? WHERE reference_id=?")
-          .bind(end, now.toISOString(), reference).run();
-      } else if (["recurring.cycle.retrying", "recurring.cycle.failed", "recurring.cycle.force_attempt_failed"].includes(eventType)) {
-        await env.DB.prepare("UPDATE subscriptions SET status='PAST_DUE', updated_at=? WHERE reference_id=?")
-          .bind(now.toISOString(), reference).run();
-      } else if (eventType === "recurring.plan.inactivated") {
-        await env.DB.prepare("UPDATE subscriptions SET status='INACTIVE', updated_at=? WHERE reference_id=?")
-          .bind(now.toISOString(), reference).run();
+      const interval = PLANS[row.plan].interval_count;
+      if (eventType === "BILLING.SUBSCRIPTION.ACTIVATED") {
+        await env.DB.prepare("UPDATE subscriptions SET status='ACTIVE', updated_at=? WHERE paypal_subscription_id=?")
+          .bind(now.toISOString(), subscriptionId).run();
+      } else if (eventType === "PAYMENT.SALE.COMPLETED" || eventType === "PAYMENT.CAPTURE.COMPLETED") {
+        const prior = row.current_period_end && Date.parse(row.current_period_end) > now.getTime()
+          ? new Date(row.current_period_end) : now;
+        const end = addMonths(prior, interval).toISOString();
+        await env.DB.prepare("UPDATE subscriptions SET status='ACTIVE', current_period_end=?, updated_at=? WHERE paypal_subscription_id=?")
+          .bind(end, now.toISOString(), subscriptionId).run();
+      } else if (eventType === "PAYMENT.SALE.DENIED" || eventType === "BILLING.SUBSCRIPTION.SUSPENDED") {
+        await env.DB.prepare("UPDATE subscriptions SET status='PAST_DUE', updated_at=? WHERE paypal_subscription_id=?")
+          .bind(now.toISOString(), subscriptionId).run();
+      } else if (eventType === "BILLING.SUBSCRIPTION.CANCELLED" || eventType === "BILLING.SUBSCRIPTION.EXPIRED") {
+        await env.DB.prepare("UPDATE subscriptions SET status='CANCELLED', updated_at=? WHERE paypal_subscription_id=?")
+          .bind(now.toISOString(), subscriptionId).run();
       }
-      await env.DB.prepare("UPDATE webhook_events SET processed=1 WHERE event_id=?").bind(eventKey).run();
+      await env.DB.prepare("UPDATE webhook_events SET processed=1 WHERE event_id=?").bind(eventId).run();
       return json({ received: true, processed: true }, 200, origin);
     }
 
@@ -167,7 +174,7 @@ export default {
       const row = await env.DB.prepare("SELECT status, current_period_end, plan FROM subscriptions WHERE reference_id=?")
         .bind(reference).first();
       const expires = row?.current_period_end ? Date.parse(row.current_period_end) : 0;
-      const active = !!row && ["ACTIVE", "PAST_DUE"].includes(row.status) && expires > Date.now();
+      const active = !!row && ["ACTIVE", "PAST_DUE", "CANCELLED"].includes(row.status) && expires > Date.now();
       return json({ active, status: row?.status || "NOT_FOUND", expiresAt: expires || null, plan: row?.plan || null }, 200, origin);
     }
     return json({ error: "Not found." }, 404, origin);

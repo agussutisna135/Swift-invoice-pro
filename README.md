@@ -14,12 +14,12 @@ A browser-based invoice generator for freelancers, independent professionals and
 ## Premium pricing (launch pricing)
 - Monthly: IDR 49,000, recurring monthly.
 - Yearly: IDR 399,000, recurring every 12 months.
-- Subscription billing is currently configured in IDR through the configured Xendit merchant account. The selected invoice currency is independent of the subscription currency.
+- Subscription prices are currently configured in IDR; this package prepares PayPal Sandbox recurring checkout. The selected invoice currency is independent of the subscription currency.
 - The yearly plan is approximately 32.1% less than 12 monthly payments at the listed monthly price.
 
 ## Data and service boundaries
 - Invoice details, logos, drafts and history stay in the visitor's browser storage. There are no user accounts, cloud invoice storage, cross-device sync or team workspaces in this release.
-- The D1 database stores subscription reference, customer email, plan, amount, status and billing-period dates. Xendit hosts the payment-method and checkout flow.
+- The D1 database stores subscription reference, customer email, plan, amount, PayPal plan/subscription IDs, status and billing-period dates. PayPal hosts the approval and payment flow; Cloudflare Worker verifies signed webhooks before Premium access is granted.
 - Premium template access is a client-side feature gate backed by a server-side subscription status check. The template HTML/CSS and image previews are shipped to the browser, so this is not DRM or a secure way to protect confidential design assets.
 - The 28 currency choices format invoice amounts only. They do not fetch exchange rates, calculate tax compliance, or validate local tax rules.
 
@@ -29,8 +29,8 @@ A browser-based invoice generator for freelancers, independent professionals and
 3. Set `window.SWIFT_INVOICE_API` in `config.js` to the deployed Worker URL.
 4. Configure a real support email in `contact.html` before launch.
 
-## Configure Xendit and Cloudflare
-See `DEPLOYMENT.md`. Never put Xendit secret keys or webhook tokens in public GitHub files. Test with Xendit test mode before enabling live payments. Xendit must enable Subscriptions and at least one payment channel that supports Merchant-Initiated Transactions for the merchant account.
+## Configure PayPal Sandbox and Cloudflare
+See `DEPLOYMENT.md` and `PAYPAL-SANDBOX-SETUP.md`. Never put PayPal Client Secret or webhook IDs in public GitHub files. This package is Sandbox-first; Live mode requires a verified PayPal Business account and successful end-to-end testing.
 
 ## Not yet an enterprise SaaS
 This release is suitable for personal and small-business invoice creation. Company accounts, roles, team approvals, cloud storage, multi-user collaboration, automated invoice delivery, payment collection for invoices, audit logs and a globally localized subscription checkout require additional backend work. Do not market those capabilities as available until implemented and tested.

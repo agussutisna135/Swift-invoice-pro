@@ -1,32 +1,39 @@
-# Swift Invoice Pro — deployment and payment setup
+# Swift Invoice Pro — deployment and PayPal Sandbox setup
 
 ## Website files
 Upload the website files in this package to the root of the GitHub repository. Keep `index.html` at the root. Replace matching files only.
 
-## Premium launch pricing
+## Premium pricing
 - Free: 5 templates.
 - Premium: 20 additional templates.
 - Monthly: IDR 49,000, billed monthly.
 - Yearly: IDR 399,000, billed every 12 months.
-- Subscription billing is IDR-only in this deployment. The currency selector inside the invoice editor is for invoice formatting only and does not change the subscription charge.
+- Invoice currency selection only formats invoices; it does not change the subscription charge.
 
-## Cloudflare setup (required for checkout)
-1. Create a Cloudflare D1 database named `swift-invoice-premium`.
-2. Execute all SQL in `schema.sql`.
+## Cloudflare D1
+1. Create a D1 database named `swift-invoice-premium`.
+2. Execute the SQL in `schema.sql`. For an existing Xendit D1 database, back it up first and run `migrate-xendit-to-paypal.sql` once. Do not run the fresh-install schema over an existing table.
 3. Deploy `worker.js` as a Cloudflare Worker.
-4. Bind D1 to the Worker using the binding name `DB`.
-5. Set the Worker variable `FRONTEND_URL` to the exact HTTPS origin of the GitHub Pages site.
-6. Add Worker secrets `XENDIT_SECRET_KEY` and `XENDIT_WEBHOOK_TOKEN`. Never place these secrets in GitHub or `config.js`.
-7. Set `window.SWIFT_INVOICE_API` in `config.js` to the deployed Worker URL.
-8. In Xendit, configure the Subscription webhook URL as `https://YOUR-WORKER-URL/api/webhook` and use the matching callback verification token.
-9. Confirm that Subscriptions and a payment channel supporting Merchant-Initiated Transactions are enabled for the merchant account. Availability is account- and country-dependent.
+4. Bind D1 using binding name `DB`.
+5. Set `FRONTEND_URL` to the exact HTTPS GitHub Pages origin.
+6. Configure the Sandbox variables in `wrangler.toml`: `PAYPAL_API_BASE`, `PAYPAL_MONTHLY_PLAN_ID`, and `PAYPAL_YEARLY_PLAN_ID`.
+7. Add secrets using `wrangler secret put PAYPAL_CLIENT_ID` and `wrangler secret put PAYPAL_CLIENT_SECRET`. Never put credentials in GitHub Pages files.
+8. Create the Sandbox webhook in PayPal Developer Dashboard pointing to `https://YOUR-WORKER-URL/api/webhook`, subscribe to subscription activation/cancellation/suspension/expiration and payment sale completed/denied events, then set `PAYPAL_WEBHOOK_ID` as a Worker secret.
+9. Set `window.SWIFT_INVOICE_API` in `config.js` to the deployed Worker URL.
+
+## PayPal Sandbox plans
+Create a Product and two recurring Plans in the PayPal Developer Dashboard (Sandbox):
+- Monthly plan: IDR 49,000, billing frequency MONTH, interval count 1.
+- Yearly plan: IDR 399,000, billing frequency YEAR, interval count 1.
+Copy their Plan IDs into the Worker variables. The Worker creates a subscription using the matching Plan ID and redirects the customer to PayPal approval.
 
 ## Required test checklist
-Use Xendit test mode first. Test successful activation, monthly renewal, yearly schedule, failed payment and retry, plan inactivation, duplicate webhook delivery, invalid webhook token, invalid email, checkout cancellation, and browser status polling. Also test all 25 templates, all 11 languages, currency formatting, tax/discount calculations, logo upload, signature, history, JSON backup and print-to-PDF on mobile and desktop.
+Use PayPal Sandbox buyer and business accounts. Test successful approval and first payment, webhook signature verification, monthly/yearly billing schedule, renewal payment, failed/denied payment, cancellation, duplicate webhook delivery, invalid webhook signature, checkout cancellation, and browser status polling. Also test all 25 templates, all 11 languages, currency formatting, tax/discount calculations, logo upload, signature, history, JSON backup and print-to-PDF on mobile and desktop.
 
-## Operational launch blockers
-- Replace the placeholder support email in `contact.html` with a monitored address.
-- Review Privacy Policy and Terms with the actual operator/business identity, governing jurisdiction, retention periods, cancellation workflow and refund policy.
-- Configure the exact GitHub Pages origin and live Xendit credentials only after test mode passes.
-- The website does not currently have user accounts, cloud invoice storage, team workspaces or a secure customer self-service cancellation portal.
-- Browser-side Premium gating is not tamper-proof; it should not be described as DRM.
+## Important launch limitations
+- This is a Sandbox integration package, not a live payment launch. No real payment can be collected until Live credentials, Live plan IDs, Live webhook ID, account eligibility and end-to-end tests are completed.
+- PayPal subscription approval and recurring billing depend on account/country eligibility and the account's access to the relevant PayPal features.
+- The package does not create PayPal products/plans automatically; they must be created in the PayPal dashboard first.
+- The D1 schema in this package is a fresh-install schema. Existing Xendit D1 databases need a backup and explicit migration.
+- The website does not have user accounts, cloud invoice storage, team workspaces or a secure customer self-service cancellation portal.
+- Browser-side Premium gating is not tamper-proof; do not describe it as DRM.

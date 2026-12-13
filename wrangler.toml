@@ -4,6 +4,9 @@ compatibility_date = "2026-12-11"
 
 [vars]
 FRONTEND_URL = "https://YOUR-GITHUB-PAGES-DOMAIN"
+PAYPAL_API_BASE = "https://api-m.sandbox.paypal.com"
+PAYPAL_MONTHLY_PLAN_ID = "REPLACE_WITH_SANDBOX_MONTHLY_PLAN_ID"
+PAYPAL_YEARLY_PLAN_ID = "REPLACE_WITH_SANDBOX_YEARLY_PLAN_ID"
 
 [[d1_databases]]
 binding = "DB"
