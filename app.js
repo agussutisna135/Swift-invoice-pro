@@ -211,7 +211,12 @@ const CATEGORY_TEMPLATE_FITS={
  company:["corporate","banner","mono","elegant"],
  services:["copper","editorial","elegant","letterhead"]
 };
+
+const TEMPLATE_DESCRIPTIONS={corporate:"Formal • enterprise|Formal • perusahaan",copper:"Creative • premium|Kreatif • premium",mono:"Minimal • precise|Minimal • presisi",rose:"Creative • elegant|Kreatif • elegan",cobalt:"Agency • structured|Agensi • terstruktur",elegant:"Luxury • executive|Mewah • eksekutif",sidebar:"Modern • information-rich|Modern • informatif",editorial:"Editorial • freelancer|Editorial • freelancer",letterhead:"Classic • professional|Klasik • profesional",asymmetric:"Bold • architectural|Tegas • geometris",midnight:"Dark • luxury|Gelap • mewah",emerald:"Natural • trustworthy|Natural • tepercaya",violet:"Elegant • boutique|Elegan • butik",sand:"Warm • construction|Hangat • konstruksi",banner:"Strong • corporate|Tegas • korporat",centered:"Calm • wellness|Tenang • kesehatan",columns:"Detailed • supplier|Rinci • pemasok",stacked:"Organized • operations|Rapi • operasional",bottom:"Clear • retail|Jelas • ritel",compact:"Compact • logistics|Ringkas • logistik"};
+function renderTemplateCardCaptions(){document.querySelectorAll('.template[data-tier="premium"]').forEach(button=>{const desc=TEMPLATE_DESCRIPTIONS[button.dataset.template];if(!desc)return;let caption=button.querySelector('.template-caption');if(!caption){caption=document.createElement('small');caption.className='template-caption';button.appendChild(caption)}caption.textContent=desc.split('|')[lang()==='id'?1:0];button.setAttribute('data-style',button.dataset.template)})}
+
 function renderTemplateRecommendations(){
+ renderTemplateCardCaptions();
  const type=val("businessType")||"freelance";
  const recommended=new Set(CATEGORY_TEMPLATE_FITS[type]||CATEGORY_TEMPLATE_FITS.freelance);
  const names=[...document.querySelectorAll('.template[data-tier="premium"]')];
