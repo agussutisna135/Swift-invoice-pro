@@ -362,3 +362,7 @@
 .template-grid .template-card[data-tier="premium"].is-locked.active{border:2px solid #2563eb!important}
 .template-grid .template-card:focus-visible{outline:3px solid rgba(37,99,235,.35)!important;outline-offset:3px!important}
 @media(max-width:600px){.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.template-grid .template-card{min-height:132px!important;padding:64px 10px 11px!important;font-size:12px!important}.template-grid .template-card:before{height:27px!important;font-size:9px!important}.template-grid .template-card[data-tier="premium"].is-locked:after{font-size:17px!important}}
+
+/* Language-aware template gallery labels. Values are supplied by app.js from the active locale. */
+.template-grid .template-card:before{content:attr(data-tier-label)!important}
+.template-grid .template-card[data-tier="premium"].is-locked:after{content:"🔒\A " attr(data-locked-label)!important;white-space:pre-wrap!important;font-size:clamp(12px,2.6vw,19px)!important;text-align:center!important}
