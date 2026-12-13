@@ -65,22 +65,25 @@
               <li data-i18n="freeFeature5">Ekspor PDF</li>
               <li data-i18n="freeFeature6">Backup data</li>
             </ul>
+            <a class="plan-action free-action" href="#invoicePreview">Mulai Sekarang</a>
           </article>
           <article class="plan-card plan-premium">
             <div class="plan-badge premium-badge" data-i18n="premiumBadge">✦ PREMIUM</div>
             <h4 data-i18n="premiumPlanTitle">Paket Premium</h4>
             <p class="plan-extra" data-i18n="premiumPlanExtra">20 template tambahan • Total 25 desain</p>
-            <div class="plan-price"><span data-i18n="fromLabel">Mulai</span> Rp29.000</div>
+            <div class="plan-price">Rp29.000<span class="plan-period">/bulan</span></div>
+            <p class="plan-year-price">atau Rp249.000/tahun</p>
             <ul>
               <li data-i18n="premiumFeature1">20 template profesional tambahan</li>
               <li data-i18n="premiumFeature2">Total 25 desain invoice</li>
               <li data-i18n="premiumFeature3">Pembayaran berulang melalui Xendit</li>
             </ul>
+            <a class="plan-action premium-action" href="#premiumCheckout">Berlangganan Sekarang</a>
           </article>
         </div>
         <label for="premiumEmail" data-i18n="premiumEmailLabel">Billing email</label>
         <input id="premiumEmail" type="email" inputmode="email" autocomplete="email" maxlength="50" placeholder="you@example.com" data-i18n-placeholder="premiumEmailPlaceholder" aria-describedby="premiumNote">
-        <div class="premium-prices">
+        <div class="premium-prices" id="premiumCheckout">
           <article class="premium-price"><strong data-i18n="premiumMonthly">Monthly</strong><b data-i18n="premiumMonthlyPrice">IDR 29,000</b><small data-i18n="premiumMonthlyNote">Billed monthly in IDR. Renews automatically.</small><button type="button" class="premium-buy" data-plan="monthly" data-i18n="premiumSubscribeMonthly">Subscribe monthly</button></article>
           <article class="premium-price featured"><strong data-i18n="premiumYearly">Yearly</strong><b data-i18n="premiumYearlyPrice">IDR 249,000</b><small data-i18n="premiumYearlyNote">Billed yearly in IDR. Renews automatically.</small><button type="button" class="premium-buy" data-plan="yearly" data-i18n="premiumSubscribeYearly">Subscribe yearly</button></article>
         </div>
