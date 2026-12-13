@@ -43,7 +43,18 @@ function applyLanguage(){
  $("businessType")?.querySelectorAll("option").forEach((o,i)=>o.textContent=t(businessKeys[i]));
  const docKeys=["docInvoice","docTax","docProforma","docReceipt","docEstimate"];
  $("documentType")?.querySelectorAll("option").forEach((o,i)=>{o.value=["INVOICE","TAX INVOICE","PROFORMA INVOICE","RECEIPT","ESTIMATE / QUOTE"][i];o.textContent=t(docKeys[i])});
- // Template names intentionally remain consistent with the 25-design catalog.
+ const templateNameKeys={
+  modern:"tplModern",classic:"tplClassic",minimal:"tplMinimal",bold:"tplBold",receipt:"tplReceipt",
+  corporate:"tplCorporate",copper:"tplCopper",mono:"tplMono",rose:"tplRose",cobalt:"tplCobalt",
+  elegant:"tplElegant",sidebar:"tplSidebar",editorial:"tplEditorial",letterhead:"tplLetterhead",
+  asymmetric:"tplAsymmetric",midnight:"tplMidnight",emerald:"tplEmerald",violet:"tplViolet",
+  sand:"tplSand",banner:"tplBanner",centered:"tplCentered",columns:"tplColumns",stacked:"tplStacked",
+  bottom:"tplBottom",compact:"tplCompact"
+ };
+ document.querySelectorAll(".template[data-template]").forEach(button=>{
+  const key=templateNameKeys[button.dataset.template];
+  if(key) button.textContent=t(key);
+ });
  const placeholders={fromName:"yourBusiness",fromEmail:"email",fromAddress:"address",fromPhone:"phone",clientName:"clientName",clientEmail:"clientEmail",clientAddress:"clientAddress",reference:"optional",notes:"notesPlaceholder",payment:"paymentPlaceholder",premiumEmail:"premiumEmailPlaceholder"};
  Object.entries(placeholders).forEach(([id,k])=>{if($(id))$(id).placeholder=t(k)});
  const importLabel=document.querySelector(".import-label");if(importLabel){const input=importLabel.querySelector("input");importLabel.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=t("import")+" "});if(!Array.from(importLabel.childNodes).some(n=>n.nodeType===3))importLabel.insertBefore(document.createTextNode(t("import")+" "),input)}
@@ -246,6 +257,11 @@ function renderTemplateRecommendations(){
  }
 }
 function bind(){
+ document.querySelector(".free-action")?.addEventListener("click",event=>{
+  event.preventDefault();
+  $("templateSelection")?.scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelector('.template[data-tier="free"]')?.focus({preventScroll:true});
+ });
  $("businessType")?.addEventListener("change",renderTemplateRecommendations);
  FIELD_IDS.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",()=>{renderPreview();saveDraft();updateDiscountControl()});el.addEventListener("change",()=>{renderPreview();saveDraft();updateDiscountControl()})}});
  $("addItem")?.addEventListener("click",()=>{items.push({sku:"",description:"",qty:1,unit:"pcs",rate:0});renderItems();renderPreview();saveDraft()});
