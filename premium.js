@@ -12,9 +12,29 @@
   window.SwiftPremium = { hasAccess };
 
   function paint() {
-    document.querySelectorAll('[data-template][data-tier="premium"]').forEach(button => {
-      const locked = !premiumActive;
+    const isIndonesian = (window.SwiftI18n?.lang?.() || document.documentElement.lang || "en").startsWith("id");
+    document.querySelectorAll(".template-card[data-template]").forEach(button => {
+      const premium = button.dataset.tier === "premium";
+      const locked = premium && !premiumActive;
       button.classList.toggle("is-locked", locked);
+      button.classList.toggle("is-unlocked", premium && premiumActive);
+      let badge = button.querySelector(":scope > .template-tier-badge");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "template-tier-badge";
+        button.appendChild(badge);
+      }
+      badge.className = `template-tier-badge ${premium ? "tier-premium" : "tier-free"}`;
+      badge.textContent = premium ? (isIndonesian ? "✦ PREMIUM" : "✦ PREMIUM") : (isIndonesian ? "✓ GRATIS" : "✓ FREE");
+      let lock = button.querySelector(":scope > .template-lock-mark");
+      if (premium && !lock) {
+        lock = document.createElement("span");
+        lock.className = "template-lock-mark";
+        lock.setAttribute("aria-hidden", "true");
+        lock.innerHTML = '<span class="lock-icon">🔒</span><span class="lock-text">PREMIUM</span>';
+        button.appendChild(lock);
+      }
+      if (lock) lock.hidden = !locked;
       button.setAttribute("aria-disabled", locked ? "true" : "false");
       button.setAttribute("aria-label", locked ? `${button.textContent} — ${msg("locked")}` : button.textContent);
     });
