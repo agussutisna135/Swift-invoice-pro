@@ -213,37 +213,7 @@ const CATEGORY_TEMPLATE_FITS={
 };
 
 const TEMPLATE_DESCRIPTIONS={corporate:"Formal • enterprise|Formal • perusahaan",copper:"Creative • premium|Kreatif • premium",mono:"Minimal • precise|Minimal • presisi",rose:"Creative • elegant|Kreatif • elegan",cobalt:"Agency • structured|Agensi • terstruktur",elegant:"Luxury • executive|Mewah • eksekutif",sidebar:"Modern • information-rich|Modern • informatif",editorial:"Editorial • freelancer|Editorial • freelancer",letterhead:"Classic • professional|Klasik • profesional",asymmetric:"Bold • architectural|Tegas • geometris",midnight:"Dark • luxury|Gelap • mewah",emerald:"Natural • trustworthy|Natural • tepercaya",violet:"Elegant • boutique|Elegan • butik",sand:"Warm • construction|Hangat • konstruksi",banner:"Strong • corporate|Tegas • korporat",centered:"Calm • wellness|Tenang • kesehatan",columns:"Detailed • supplier|Rinci • pemasok",stacked:"Organized • operations|Rapi • operasional",bottom:"Clear • retail|Jelas • ritel",compact:"Compact • logistics|Ringkas • logistik"};
-function renderTemplateCardCaptions(){
- const premiumArt={
- corporate:'<i class="art-brand"></i><i class="art-title"></i><i class="art-band"></i><i class="art-table"></i><i class="art-total"></i>',
- copper:'<i class="art-brand"></i><i class="art-title"></i><i class="art-rule"></i><i class="art-two"></i><i class="art-table"></i><i class="art-total"></i>',
- mono:'<i class="art-title"></i><i class="art-brand"></i><i class="art-rule"></i><i class="art-table"></i><i class="art-box"></i>',
- rose:'<i class="art-brand"></i><i class="art-title art-card"></i><i class="art-two"></i><i class="art-table"></i><i class="art-total"></i>',
- cobalt:'<i class="art-title"></i><i class="art-brand"></i><i class="art-two art-grid"></i><i class="art-table"></i><i class="art-total"></i>',
- elegant:'<i class="art-mark"></i><i class="art-title art-center"></i><i class="art-brand art-center"></i><i class="art-table"></i><i class="art-total art-center"></i>',
- sidebar:'<i class="art-side"><b></b><b></b><b></b></i><i class="art-main"><b></b><b></b><b></b><b></b></i>',
- editorial:'<i class="art-overline"></i><i class="art-title"></i><i class="art-brand"></i><i class="art-two"></i><i class="art-table"></i>',
- letterhead:'<i class="art-brand"></i><i class="art-rule"></i><i class="art-title"></i><i class="art-two"></i><i class="art-table"></i>',
- asymmetric:'<i class="art-asym"><b></b><b></b></i><i class="art-two"></i><i class="art-table"></i><i class="art-total"></i>',
- midnight:'<i class="art-brand"></i><i class="art-title"></i><i class="art-darkband"></i><i class="art-table"></i><i class="art-total"></i>',
- emerald:'<i class="art-title"></i><i class="art-brand"></i><i class="art-table art-open"></i><i class="art-two"></i><i class="art-total"></i>',
- violet:'<i class="art-title"></i><i class="art-brand"></i><i class="art-card art-two"></i><i class="art-table"></i><i class="art-total"></i>',
- sand:'<i class="art-brand"></i><i class="art-title art-card"></i><i class="art-two"></i><i class="art-table"></i><i class="art-total"></i>',
- banner:'<i class="art-banner"><b></b><b></b></i><i class="art-two"></i><i class="art-table"></i><i class="art-total"></i>',
- centered:'<i class="art-mark art-center"></i><i class="art-title art-center"></i><i class="art-brand art-center"></i><i class="art-centerband"></i><i class="art-table art-centered"></i><i class="art-total art-center"></i>',
- columns:'<i class="art-brand"></i><i class="art-title"></i><i class="art-columns"><b></b><b></b></i><i class="art-table"></i>',
- stacked:'<i class="art-title art-card"></i><i class="art-brand"></i><i class="art-two art-card"></i><i class="art-table"></i><i class="art-total"></i>',
- bottom:'<i class="art-brand"></i><i class="art-title"></i><i class="art-table"></i><i class="art-total art-wide"></i>',
- compact:'<i class="art-brand"></i><i class="art-title"></i><i class="art-two art-grid"></i><i class="art-table art-tight"></i><i class="art-total"></i>'
- };
- document.querySelectorAll('.template[data-tier="premium"]').forEach(button=>{
-  const id=button.dataset.template,desc=TEMPLATE_DESCRIPTIONS[id];if(!desc)return;
-  let art=button.querySelector('.template-art');if(!art){art=document.createElement('span');art.className='template-art';art.setAttribute('aria-hidden','true');button.prepend(art)}
-  art.className=`template-art art-${id}`;art.innerHTML=premiumArt[id]||premiumArt.corporate;
-  let caption=button.querySelector('.template-caption');if(!caption){caption=document.createElement('small');caption.className='template-caption';button.appendChild(caption)}
-  caption.textContent=desc.split('|')[lang()==='id'?1:0];button.setAttribute('data-style',id)
- })
-}
+function renderTemplateCardCaptions(){document.querySelectorAll('.template[data-tier="premium"]').forEach(button=>{const desc=TEMPLATE_DESCRIPTIONS[button.dataset.template];if(!desc)return;let caption=button.querySelector('.template-caption');if(!caption){caption=document.createElement('small');caption.className='template-caption';button.appendChild(caption)}caption.textContent=desc.split('|')[lang()==='id'?1:0];button.setAttribute('data-style',button.dataset.template)})}
 
 function renderTemplateRecommendations(){
  renderTemplateCardCaptions();
