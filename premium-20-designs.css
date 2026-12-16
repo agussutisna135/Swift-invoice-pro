@@ -1,0 +1,124 @@
+/* Swift Invoice Pro | Premium 20 visual system v3
+   Loaded after premium-design.css and premium-layout-refinement.css.
+   Selectors target Premium template IDs only; Free templates are untouched. */
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact){
+  border-radius:10px!important; overflow:hidden!important; min-height:700px;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-layout{
+  min-height:700px; padding:42px 44px 30px!important; display:flex; flex-direction:column; gap:22px;
+}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .layout-head{gap:20px;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .meta-block h1{font-size:34px;line-height:1.12;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .brand-block{min-width:0;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-table-wrap{width:100%;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-items-table{width:100%;table-layout:fixed;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-items-table th{padding:12px 8px;font-size:9px;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-items-table td{padding:13px 8px;font-size:10px;overflow-wrap:anywhere;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .summary{width:285px;max-width:100%;padding:14px 16px;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .layout-bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;}
+:is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-footer{margin-top:auto;padding-top:14px;}
+
+/* 01 Obsidian Reserve: centered, formal, gold-edged */
+#invoicePreview.invoice.elegant .invoice-layout{background:linear-gradient(180deg,#fbf6eb,#fff 42%,#f3ead8)!important;border:1px solid #c7ad7b;}
+#invoicePreview.invoice.elegant .layout-head{display:flex;flex-direction:column;align-items:center;text-align:center;border-top:5px double #b69a67;border-bottom:1px solid #b69a67;padding:22px;}
+#invoicePreview.invoice.elegant .brand-block{justify-content:center;text-align:center;}#invoicePreview.invoice.elegant .meta-block{text-align:center;}
+/* 02 Boardroom Blue: company left, invoice plaque right */
+#invoicePreview.invoice.corporate .invoice-layout{background:linear-gradient(145deg,#e8eff7,#fff 55%,#dce7f2)!important;}
+#invoicePreview.invoice.corporate .layout-head{display:grid;grid-template-columns:1.2fr .8fr;background:linear-gradient(115deg,#102d4b,#28577e);color:white;padding:22px;border-radius:12px;}
+#invoicePreview.invoice.corporate .layout-head .party,#invoicePreview.invoice.corporate .layout-head h1{color:white;}#invoicePreview.invoice.corporate .meta-block{text-align:right;}
+/* 03 Evergreen Ledger: title above issuer */
+#invoicePreview.invoice.emerald .invoice-layout{background:linear-gradient(145deg,#e9f4ed,#fff 58%,#dfede4)!important;}
+#invoicePreview.invoice.emerald .layout-head{display:flex;flex-direction:column-reverse;align-items:flex-start;border-bottom:4px solid #32765a;padding-bottom:20px;}
+#invoicePreview.invoice.emerald .meta-block{text-align:left;}#invoicePreview.invoice.emerald .meta-block h1{font-size:42px;color:#226b4d;}
+/* 04 Studio Bloom: pink offset document card */
+#invoicePreview.invoice.rose .invoice-layout{background:radial-gradient(circle at 95% 0,#f4dce6,transparent 45%),#fff8fb!important;}
+#invoicePreview.invoice.rose .layout-head{display:grid;grid-template-columns:1fr auto;background:#fff0f5;border:1px solid #edc9d8;border-radius:16px 4px;padding:20px;}
+#invoicePreview.invoice.rose .rose-doc{background:#f8e2eb;padding:15px;border-radius:10px;}
+/* 05 Nocturne Luxe: dark centered masthead */
+#invoicePreview.invoice.midnight .invoice-layout{background:radial-gradient(ellipse at 50% 0,#34313a,#12161d 72%)!important;color:#f5efe4;}
+#invoicePreview.invoice.midnight .layout-head{display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:1px solid #92794f;padding-bottom:24px;}
+#invoicePreview.invoice.midnight .layout-head h1,#invoicePreview.invoice.midnight .layout-head .party{color:#e2c991;}
+/* 06 Atlas: reversed masthead, issuer panel right */
+#invoicePreview.invoice.cobalt .invoice-layout{background:linear-gradient(145deg,#e5efff,#fff 58%,#dbe7fb)!important;}
+#invoicePreview.invoice.cobalt .layout-head{display:flex;flex-direction:row-reverse;background:#173b70;color:#fff;padding:22px;border-radius:10px;}
+#invoicePreview.invoice.cobalt .layout-head h1,#invoicePreview.invoice.cobalt .layout-head .party,#invoicePreview.invoice.cobalt .layout-head .muted{color:#fff;}
+/* 07 Atelier Copper: tall copper masthead */
+#invoicePreview.invoice.copper .invoice-layout{background:linear-gradient(145deg,#fffaf4,#efe0d0)!important;}
+#invoicePreview.invoice.copper .layout-head{display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(105deg,#68432f,#a87550);color:white;padding:24px;border-radius:3px 18px;}
+#invoicePreview.invoice.copper .layout-head h1,#invoicePreview.invoice.copper .layout-head .party,#invoicePreview.invoice.copper .layout-head .muted{color:white;}
+/* 08 Onyx Signature: title panel left, issuer right */
+#invoicePreview.invoice.violet .invoice-layout{background:linear-gradient(145deg,#f9f5ff,#e9e2f1)!important;}
+#invoicePreview.invoice.violet .layout-head{display:grid;grid-template-columns:.8fr 1.2fr;padding:0;background:#332448;color:#fff;}
+#invoicePreview.invoice.violet .layout-head .meta-block{padding:22px;background:#49365f;}#invoicePreview.invoice.violet .layout-head h1,#invoicePreview.invoice.violet .layout-head .party{color:#fff;}
+/* 09 Architect Sand: right-aligned title plaque */
+#invoicePreview.invoice.sand .invoice-layout{background:linear-gradient(135deg,#f4ecdc,#fffdf8 55%,#e9ddc8)!important;}
+#invoicePreview.invoice.sand .layout-head{display:grid;grid-template-columns:1fr auto;align-items:end;border-bottom:3px solid #806747;}
+#invoicePreview.invoice.sand .layout-head>div:last-child{background:#5c4b35;color:white;padding:16px;text-align:right;}
+#invoicePreview.invoice.sand .layout-head h1,#invoicePreview.invoice.sand .layout-head .muted{color:white;}
+/* 10 Swiss Grid: title left, company right, strict rules */
+#invoicePreview.invoice.mono .invoice-layout{background:repeating-linear-gradient(0deg,#fff 0,#fff 30px,#ececec 31px)!important;font-family:Arial,sans-serif;}
+#invoicePreview.invoice.mono .layout-head{display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid #171717;padding-bottom:20px;}
+#invoicePreview.invoice.mono .meta-block{order:-1;text-align:left;}#invoicePreview.invoice.mono .brand-block{justify-content:flex-end;border-left:2px solid #222;padding-left:18px;}
+/* 11 Serenity Paper: centered logo and centered recipient */
+#invoicePreview.invoice.centered .invoice-layout{background:radial-gradient(ellipse at 50% 0,#e5f0e6,transparent 48%),#f8fbf7!important;text-align:center;}
+#invoicePreview.invoice.centered .layout-head{display:flex;flex-direction:column;align-items:center;text-align:center;}
+#invoicePreview.invoice.centered .brand-block{justify-content:center;text-align:center;}#invoicePreview.invoice.centered .meta-block{text-align:center;}
+#invoicePreview.invoice.centered .centered-bill{border:1px solid #d2dfd2;background:#fff;padding:18px;}
+/* 12 Nexus Panel: vertical dark sidebar */
+#invoicePreview.invoice.sidebar .invoice-layout{padding:0!important;background:#fff!important;}
+#invoicePreview.invoice.sidebar .sidebar-layout{display:grid;grid-template-columns:30% minmax(0,1fr);min-height:700px;}
+#invoicePreview.invoice.sidebar .invoice-sidebar{background:linear-gradient(180deg,#142e4b,#294f70);padding:25px 18px;color:#fff;}
+#invoicePreview.invoice.sidebar .invoice-sidebar .party,#invoicePreview.invoice.sidebar .invoice-sidebar .muted{color:#fff;}
+#invoicePreview.invoice.sidebar .invoice-main{padding:26px 22px;}
+/* 13 Spectrum Editorial: oversized title first */
+#invoicePreview.invoice.editorial .invoice-layout{background:linear-gradient(145deg,#f4eff9,#fff 55%,#e9e2f1)!important;}
+#invoicePreview.invoice.editorial .layout-head{display:flex;flex-direction:column;align-items:flex-start;}
+#invoicePreview.invoice.editorial .editorial-overline{letter-spacing:5px;}#invoicePreview.invoice.editorial .meta-block{order:-1;text-align:left;}
+#invoicePreview.invoice.editorial .meta-block h1{font-size:48px;color:#453453;}
+/* 14 Heritage Letterhead: classic centered letterhead */
+#invoicePreview.invoice.letterhead .invoice-layout{background:linear-gradient(180deg,#fffdf7,#f1e8d8)!important;font-family:Georgia,serif;}
+#invoicePreview.invoice.letterhead .layout-head{display:flex;flex-direction:column;align-items:center;text-align:center;}
+#invoicePreview.invoice.letterhead .brand-block{justify-content:center;text-align:center;}#invoicePreview.invoice.letterhead .meta-block{text-align:center;}
+/* 15 Dual Ledger: client and total above item list in columns */
+#invoicePreview.invoice.columns .invoice-layout{background:linear-gradient(145deg,#e9f0f5,#fff 58%,#dce7ee)!important;}
+#invoicePreview.invoice.columns .layout-head{display:flex;flex-direction:column-reverse;align-items:stretch;background:#284b66;color:white;padding:22px;}
+#invoicePreview.invoice.columns .layout-head h1,#invoicePreview.invoice.columns .layout-head .party{color:white;}
+#invoicePreview.invoice.columns .two-column-content{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;}
+/* 16 Executive Banner: broad horizontal banner */
+#invoicePreview.invoice.banner .invoice-layout{background:linear-gradient(145deg,#dbe7f2,#fff 50%,#cfdeec)!important;}
+#invoicePreview.invoice.banner .layout-head{display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(110deg,#102b47,#17456e 68%,#287e91);padding:24px;border-radius:0 0 24px 4px;}
+#invoicePreview.invoice.banner .banner-meta{text-align:right;border-top:1px solid #ffffff70;padding-top:14px;}
+#invoicePreview.invoice.banner .layout-head h1,#invoicePreview.invoice.banner .layout-head .party,#invoicePreview.invoice.banner .layout-head .muted{color:white;}
+/* 17 Grand Summary: total as a bold closing panel */
+#invoicePreview.invoice.bottom .invoice-layout{background:linear-gradient(155deg,#e4edf5,#fff 50%,#d4e0eb)!important;}
+#invoicePreview.invoice.bottom .layout-head{display:grid;grid-template-columns:1fr auto;background:#edf3f8;border-bottom:4px solid #294d6d;padding:20px;}
+#invoicePreview.invoice.bottom .bottom-total{margin-top:22px;padding:22px;background:#173b61;border-radius:4px 4px 16px 16px;}
+#invoicePreview.invoice.bottom .bottom-total .sumrow,#invoicePreview.invoice.bottom .bottom-total .sumrow b{color:white;}
+/* 18 Vertex Geometry: asymmetric split header */
+#invoicePreview.invoice.asymmetric .invoice-layout{background:linear-gradient(135deg,#dfe9f2,#fff 48%,#d1dfeb)!important;}
+#invoicePreview.invoice.asymmetric .layout-head{display:grid;grid-template-columns:1.15fr .85fr;padding:0;gap:0;overflow:hidden;}
+#invoicePreview.invoice.asymmetric .head-asymmetric>div:first-child{background:linear-gradient(145deg,#122a43,#315d7e);padding:24px;color:white;}
+#invoicePreview.invoice.asymmetric .head-asymmetric>div:first-child h1,#invoicePreview.invoice.asymmetric .head-asymmetric>div:first-child .muted{color:white;}
+/* 19 Structured Pro: title, issuer and recipient on separate bands */
+#invoicePreview.invoice.stacked .invoice-layout{background:linear-gradient(145deg,#e7eef4,#fff 55%,#dbe5ed)!important;}
+#invoicePreview.invoice.stacked .layout-head{display:flex;align-items:flex-start;background:#304d66;padding:22px;}
+#invoicePreview.invoice.stacked .layout-head h1,#invoicePreview.invoice.stacked .layout-head .muted{color:white;}
+#invoicePreview.invoice.stacked .stacked-issuer{display:flex;justify-content:flex-end;text-align:right;background:#f4f7fa;padding:18px;border-bottom:1px solid #c7d4df;}
+/* 20 Precision Grid: two-column header and compact info band */
+#invoicePreview.invoice.compact .invoice-layout{background:linear-gradient(135deg,#e3eaf0,#fff 55%,#d5e0e9)!important;}
+#invoicePreview.invoice.compact .layout-head{display:grid;grid-template-columns:1fr 1fr;align-items:start;background:#edf2f6;border-bottom:3px solid #263d53;padding:18px;}
+#invoicePreview.invoice.compact .meta-block{order:-1;text-align:left;}#invoicePreview.invoice.compact .meta-block h1{font-size:30px;}
+#invoicePreview.invoice.compact .brand-block{justify-content:flex-end;border-left:1px solid #b9c6d1;padding-left:14px;}
+#invoicePreview.invoice.compact .compact-info{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cbd6df;padding:12px;}
+#invoicePreview.invoice.compact .compact-foot{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+
+@media(max-width:600px){
+ :is(#invoicePreview,#invoicePrintRoot).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-layout{padding:24px 18px!important;}
+ #invoicePreview.invoice.sidebar .sidebar-layout{grid-template-columns:28% minmax(0,1fr);}
+ #invoicePreview.invoice.columns .two-column-content,#invoicePreview.invoice.compact .compact-info,#invoicePreview.invoice.compact .compact-foot{grid-template-columns:1fr;}
+ #invoicePreview.invoice.violet .layout-head{grid-template-columns:1fr;}
+}
+@media print{
+ :is(#invoicePrintRoot,#invoicePreview).invoice:is(.elegant,.corporate,.emerald,.rose,.midnight,.cobalt,.copper,.violet,.sand,.mono,.centered,.sidebar,.editorial,.letterhead,.columns,.banner,.bottom,.asymmetric,.stacked,.compact) .invoice-layout{min-height:0;overflow:visible;}
+}
