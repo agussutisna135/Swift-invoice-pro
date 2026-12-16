@@ -1,0 +1,6 @@
+{
+  "name": "Swift Invoice Pro",
+  "description": "Free global invoice generator with 5 free layouts and 20 redesigned premium invoice templates, 11 interface languages, 28 currencies, and PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
