@@ -1,1 +1,106 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact — Swift Invoice Pro</title><meta name="description" content="Contact information for Swift Invoice Pro."><link rel="stylesheet" href="style.css"></head><body><header class="topbar"><a class="brand" href="./"><span class="brandmark">S</span><span>Swift Invoice <b>Pro</b></span></a><a class="btn" href="./">Open invoice generator</a></header><main class="shell"><article class="seo-content"><h1>Contact</h1><p>For support, billing questions, privacy requests or business enquiries, contact the Swift Invoice Pro operator using the support email published here.</p><p><strong>Launch setup required:</strong> the operator must replace this notice with a monitored support email address before accepting public customers or paid subscriptions.</p></article></main></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>Contact — Swift Invoice Pro</title>
+  <meta name="description" content="Hubungi tim dukungan Swift Invoice Pro untuk bantuan akun, pembayaran PayPal, privasi, atau kerja sama bisnis.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swift Invoice Pro">
+  <meta property="og:title" content="Contact — Swift Invoice Pro">
+  <meta property="og:url" content="">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261213-sku-premium-v4">
+  <link rel="stylesheet" href="saas.css?v=20261216-saas-v2">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brandmark">S</span><span>Swift Invoice <b>Pro</b><small>INVOICE PLATFORM</small></span></a>
+  </header>
+  <main class="saas-page">
+    <div class="saas-page-head">
+      <div>
+        <span class="saas-kicker">Dukungan &amp; Kontak</span>
+        <h1>Hubungi Kami</h1>
+        <p>Kirim pertanyaan seputar fitur, akun, tagihan PayPal, privasi data, atau laporan bug. Pesan Anda langsung masuk ke panel admin kami.</p>
+      </div>
+    </div>
+    <div class="saas-grid-2">
+      <section class="saas-card">
+        <div class="saas-card-head"><h2>Kirim Pesan</h2></div>
+        <div class="saas-alert" id="contactAlert" role="alert"></div>
+        <form id="contactForm">
+          <div class="saas-field"><label for="cName">Nama Lengkap</label><input id="cName" required minlength="2" maxlength="120" placeholder="Nama Anda"></div>
+          <div class="saas-field"><label for="cEmail">Email</label><input id="cEmail" type="email" required maxlength="254" placeholder="anda@email.com"></div>
+          <div class="saas-field"><label for="cSubject">Subjek</label><input id="cSubject" maxlength="180" placeholder="Contoh: Bantuan langganan PayPal"></div>
+          <div class="saas-field"><label for="cMessage">Pesan (min. 10 karakter)</label><textarea id="cMessage" rows="5" required minlength="10" maxlength="3000" placeholder="Jelaskan pertanyaan atau kendala Anda..."></textarea></div>
+          <button type="submit" class="saas-btn saas-btn-primary" id="cSubmit">Kirim Pesan</button>
+        </form>
+      </section>
+      <section class="saas-card">
+        <div class="saas-card-head"><h2>Informasi Dukungan</h2></div>
+        <div class="saas-meta-list">
+          <div class="saas-meta-row"><span>Bantuan Tagihan</span><strong>Sertakan nomor referensi <code>SIP-...</code></strong></div>
+          <div class="saas-meta-row"><span>Pembatalan PayPal</span><strong>Melalui menu Subscriptions di akun PayPal</strong></div>
+          <div class="saas-meta-row"><span>Permintaan Privasi</span><strong>Pilih subjek "Privasi Data"</strong></div>
+          <div class="saas-meta-row"><span>Panduan Mandiri</span><strong><a href="guides.html">Baca Guides</a></strong></div>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-top:12px">Catatan: jangan pernah mengirimkan password akun, detail kartu kredit, atau kredensial perbankan melalui formulir kontak.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="saas-footer">
+    <strong>Swift Invoice Pro</strong>
+    <nav>
+      <a href="index.html">Generator</a><a href="features.html">Features</a><a href="pricing.html">Pricing</a>
+      <a href="guides.html">Guides</a><a href="dashboard.html">Dashboard</a><a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+    </nav>
+    <span>© <span id="year"></span> Swift Invoice Pro</span>
+  </footer>
+  <script src="config.js?v=20261216-saas-v2"></script>
+  <script src="saas-ui.js?v=20261216-saas-v2"></script>
+  <script>
+    (() => {
+      const form = document.getElementById('contactForm');
+      const alertBox = document.getElementById('contactAlert');
+      const btn = document.getElementById('cSubmit');
+      const setAlert = (msg, type) => {
+        if (!msg) { alertBox.className = 'saas-alert'; alertBox.textContent = ''; return; }
+        alertBox.className = `saas-alert show saas-alert-${type}`;
+        alertBox.textContent = msg;
+      };
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setAlert('');
+        btn.disabled = true;
+        try {
+          const res = await window.SwiftAPI.request('/api/contact', {
+            method: 'POST',
+            body: {
+              name: document.getElementById('cName').value,
+              email: document.getElementById('cEmail').value,
+              subject: document.getElementById('cSubject').value,
+              message: document.getElementById('cMessage').value,
+            },
+          });
+          form.reset();
+          setAlert(res.message || 'Pesan terkirim.', 'success');
+          window.SwiftUI.toast('Pesan berhasil dikirim.', 'success');
+        } catch (err) {
+          setAlert(err.message || 'Gagal mengirim pesan.', 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      window.SwiftAuth?.ready?.().then(({ user }) => {
+        if (user) {
+          if (!document.getElementById('cName').value) document.getElementById('cName').value = user.displayName || '';
+          if (!document.getElementById('cEmail').value) document.getElementById('cEmail').value = user.email || '';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

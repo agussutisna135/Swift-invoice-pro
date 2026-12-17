@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Panel — Swift Invoice Pro</title>
+  <meta name="description" content="Panel administrasi terlindungi untuk mengelola pengguna, transaksi PayPal, paket, template, iklan, dan pengumuman Swift Invoice Pro.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261213-sku-premium-v4">
+  <link rel="stylesheet" href="saas.css?v=20261216-saas-v1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brandmark">S</span><span>Swift Invoice <b>Pro</b><small>ADMIN CONSOLE</small></span></a>
+  </header>
+
+  <main class="saas-page">
+    <!-- First-run admin claim form -->
+    <section class="saas-gate" id="adminSetupBox" style="display:none">
+      <span class="saas-kicker">Pengaturan Awal Admin</span>
+      <h1>Klaim Akun Admin Pertama</h1>
+      <p>Belum ada akun admin terdaftar. Buat password admin pertama (min. 10 karakter). Formulir ini akan otomatis terkunci permanen setelah berhasil diklaim.</p>
+      <div class="saas-alert" id="adminSetupAlert" role="alert"></div>
+      <form id="adminSetupForm">
+        <div class="saas-field"><label for="setupName">Nama Admin</label><input id="setupName" value="Administrator" required maxlength="120"></div>
+        <div class="saas-field"><label for="setupEmail">Email Admin</label><input id="setupEmail" type="email" required maxlength="254"></div>
+        <div class="saas-field"><label for="setupPass">Password Admin (min. 10 karakter)</label><input id="setupPass" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></div>
+        <button type="submit" class="saas-btn saas-btn-navy saas-btn-full">Buat &amp; Masuk sebagai Admin</button>
+      </form>
+    </section>
+
+    <!-- Admin login / Access denied -->
+    <section class="saas-gate" id="adminLoginBox" style="display:none">
+      <span class="saas-kicker">Akses Terbatas (RBAC)</span>
+      <h1>Masuk Admin</h1>
+      <p id="adminLoginDesc">Hanya administrator terverifikasi yang dapat mengakses panel ini.</p>
+      <div class="saas-alert" id="adminLoginAlert" role="alert"></div>
+      <form id="adminLoginForm">
+        <div class="saas-field"><label for="admEmail">Email Admin</label><input id="admEmail" type="email" required maxlength="254" autocomplete="email"></div>
+        <div class="saas-field"><label for="admPass">Password / Passcode</label><input id="admPass" type="password" required maxlength="128" autocomplete="current-password"></div>
+        <button type="submit" class="saas-btn saas-btn-navy saas-btn-full">Masuk Admin</button>
+      </form>
+      <div style="margin-top:14px;text-align:center"><a class="saas-link-btn" href="index.html">← Kembali ke Generator</a></div>
+    </section>
+
+    <!-- Protected Admin Console -->
+    <div id="adminApp" style="display:none">
+      <div class="saas-page-head">
+        <div>
+          <span class="saas-kicker">Admin Dashboard</span>
+          <h1>Manajemen Swift Invoice Pro</h1>
+          <p id="adminWho"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="saas-btn saas-btn-outline" href="/api/admin/backup" id="adminBackupBtn">↓ Backup DB (JSON)</a>
+          <button type="button" class="saas-btn saas-btn-ghost" id="adminRefreshBtn">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div class="saas-subnav" role="tablist">
+        <button type="button" class="active" data-tab="overview">Ringkasan</button>
+        <button type="button" data-tab="users">Pengguna</button>
+        <button type="button" data-tab="transactions">Transaksi</button>
+        <button type="button" data-tab="plans">Paket</button>
+        <button type="button" data-tab="templates">Template</button>
+        <button type="button" data-tab="ads">Iklan</button>
+        <button type="button" data-tab="announcements">Pengumuman</button>
+        <button type="button" data-tab="messages">Pesan &amp; Log</button>
+      </div>
+
+      <section id="tab-overview">
+        <div class="saas-kpi-grid">
+          <div class="saas-kpi"><div class="saas-kpi-label">Total Pengguna</div><div class="saas-kpi-value" id="akUsers">0</div><div class="saas-kpi-sub" id="akUsersSub">0 disuspend</div></div>
+          <div class="saas-kpi"><div class="saas-kpi-label">Premium Aktif</div><div class="saas-kpi-value" id="akPrem">0</div><div class="saas-kpi-sub" id="akFreeSub">0 gratis</div></div>
+          <div class="saas-kpi"><div class="saas-kpi-label">Total Invoice Cloud</div><div class="saas-kpi-value" id="akInv">0</div><div class="saas-kpi-sub">Tersimpan di server</div></div>
+          <div class="saas-kpi"><div class="saas-kpi-label">Transaksi Sukses</div><div class="saas-kpi-value" id="akTx">0</div><div class="saas-kpi-sub" id="akRevSub">Belum ada transaksi</div></div>
+        </div>
+        <div class="saas-grid-2">
+          <div class="saas-card">
+            <div class="saas-card-head"><h2>Status Integrasi</h2></div>
+            <div class="saas-meta-list" id="integrationMeta"></div>
+          </div>
+          <div class="saas-card">
+            <div class="saas-card-head"><h2>Pengguna Terbaru</h2></div>
+            <div class="saas-table-wrap"><table class="saas-table"><thead><tr><th>Email</th><th>Peran</th><th>Status</th></tr></thead><tbody id="recentUsersBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-users" class="saas-card" style="display:none">
+        <div class="saas-toolbar">
+          <input type="search" id="usrSearch" placeholder="Cari email atau nama...">
+          <select id="usrFilter">
+            <option value="">Semua pengguna</option>
+            <option value="premium">Premium</option>
+            <option value="free">Gratis</option>
+            <option value="suspended">Disuspend</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="saas-table-wrap">
+          <table class="saas-table">
+            <thead><tr><th>Pengguna</th><th>Peran</th><th>Paket</th><th class="num">Invoice</th><th>Status</th><th class="num">Aksi</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-transactions" style="display:none">
+        <div class="saas-card">
+          <div class="saas-card-head"><h2>Langganan PayPal</h2></div>
+          <div class="saas-table-wrap">
+            <table class="saas-table">
+              <thead><tr><th>Referensi</th><th>Email</th><th>Paket</th><th>Tagihan</th><th>Status</th><th>Berlaku s/d</th><th class="num">Aksi</th></tr></thead>
+              <tbody id="subsBody"></tbody>
+            </table>
+          </div>
+          <div class="saas-empty" id="subsEmpty" style="display:none">Belum ada data langganan.</div>
+        </div>
+        <div class="saas-card">
+          <div class="saas-card-head"><h2>Riwayat Event Pembayaran</h2></div>
+          <div class="saas-table-wrap">
+            <table class="saas-table">
+              <thead><tr><th>Tanggal</th><th>Email</th><th>Event</th><th class="num">Nominal</th><th>Status</th></tr></thead>
+              <tbody id="admTxBody"></tbody>
+            </table>
+          </div>
+          <div class="saas-empty" id="admTxEmpty" style="display:none">Belum ada event pembayaran terverifikasi.</div>
+        </div>
+      </section>
+
+      <section id="tab-plans" class="saas-card" style="display:none">
+        <div class="saas-card-head"><h2>Pengaturan Paket Langganan</h2></div>
+        <form id="plansForm">
+          <div class="saas-grid-3" id="plansGrid"></div>
+          <p style="font-size:12px;color:#64748b;margin:14px 0">Catatan: Harga tampilan di sini tidak mengubah harga tagihan di dashboard PayPal. Pastikan Plan ID di environment server sesuai.</p>
+          <button type="submit" class="saas-btn saas-btn-primary">Simpan Pengaturan Paket</button>
+        </form>
+      </section>
+
+      <section id="tab-templates" class="saas-card" style="display:none">
+        <div class="saas-card-head">
+          <h2>Manajemen Template Invoice</h2>
+          <span class="saas-tag saas-tag-pro" id="tplActiveCount">20 / 20 aktif</span>
+        </div>
+        <p style="font-size:13px;color:#475569;margin-top:0">5 template GRATIS (<code>Your Business</code>, <code>ABC Corporation</code>, <code>Green Store</code>, <code>Elite Business</code>, <code>QuickShop</code>) selalu aktif dan desainnya tetap terjaga. Anda dapat mengaktifkan/menonaktifkan 20 template Premium di bawah ini:</p>
+        <div class="saas-tpl-grid" id="tplGrid"></div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="saas-btn saas-btn-primary" id="saveTplBtn">Simpan Template</button>
+          <button type="button" class="saas-btn saas-btn-outline" id="enableAllTplBtn">Aktifkan Semua (20)</button>
+        </div>
+      </section>
+
+      <section id="tab-ads" class="saas-card" style="display:none">
+        <div class="saas-card-head"><h2>Pengaturan Google AdSense</h2></div>
+        <form id="adsForm" style="max-width:560px">
+          <div class="saas-field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="adsEnabled" style="width:auto"> Aktifkan iklan Google AdSense (hanya tampil untuk pengguna Gratis)</label></div>
+          <div class="saas-field"><label for="adsClient">Publisher ID</label><input id="adsClient" placeholder="ca-pub-XXXXXXXXXXXXXXXX" maxlength="32"></div>
+          <div class="saas-field"><label for="adsSlotTop">Slot ID Banner Atas</label><input id="adsSlotTop" placeholder="1234567890" maxlength="20"></div>
+          <div class="saas-field"><label for="adsSlotBottom">Slot ID Banner Bawah</label><input id="adsSlotBottom" placeholder="0987654321" maxlength="20"></div>
+          <div class="saas-field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="adsConsent" style="width:auto" checked> Wajibkan persetujuan cookie sebelum memuat skrip AdSense</label></div>
+          <button type="submit" class="saas-btn saas-btn-primary">Simpan Pengaturan Iklan</button>
+          <p style="font-size:12px;color:#64748b;margin-top:10px">Endpoint <code>/ads.txt</code> akan otomatis menyesuaikan Publisher ID yang valid setelah disimpan.</p>
+        </form>
+      </section>
+
+      <section id="tab-announcements" style="display:none">
+        <div class="saas-card">
+          <div class="saas-card-head"><h2>Buat Pengumuman Baru</h2></div>
+          <form id="annForm">
+            <div class="saas-form-grid">
+              <div class="saas-field"><label for="annTitle">Judul (opsional)</label><input id="annTitle" maxlength="120" placeholder="Pembaruan Fitur"></div>
+              <div class="saas-field"><label for="annType">Tipe</label><select id="annType"><option value="info">Info</option><option value="success">Sukses</option><option value="warning">Peringatan</option></select></div>
+              <div class="saas-field span-2"><label for="annMsg">Pesan</label><input id="annMsg" required maxlength="400" placeholder="20 template Premium baru kini tersedia!"></div>
+              <div class="saas-field"><label for="annLink">URL Tautan (opsional)</label><input id="annLink" maxlength="300" placeholder="/pricing.html"></div>
+              <div class="saas-field"><label for="annLinkLabel">Label Tautan</label><input id="annLinkLabel" maxlength="60" placeholder="Lihat paket"></div>
+            </div>
+            <div style="margin-top:12px"><button type="submit" class="saas-btn saas-btn-primary">Terbitkan Pengumuman</button></div>
+          </form>
+        </div>
+        <div class="saas-card">
+          <div class="saas-card-head"><h2>Daftar Pengumuman</h2></div>
+          <div class="saas-table-wrap"><table class="saas-table"><thead><tr><th>Judul / Pesan</th><th>Tipe</th><th>Status</th><th class="num">Aksi</th></tr></thead><tbody id="annBody"></tbody></table></div>
+          <div class="saas-empty" id="annEmpty" style="display:none">Belum ada pengumuman.</div>
+        </div>
+      </section>
+
+      <section id="tab-messages" style="display:none">
+        <div class="saas-card">
+          <div class="saas-card-head"><h2>Pesan Kontak Masuk</h2></div>
+          <div class="saas-table-wrap"><table class="saas-table"><thead><tr><th>Tanggal</th><th>Pengirim</th><th>Subjek &amp; Pesan</th><th>Status</th></tr></thead><tbody id="msgBody"></tbody></table></div>
+          <div class="saas-empty" id="msgEmpty" style="display:none">Belum ada pesan masuk.</div>
+        </div>
+        <div class="saas-card">
+          <div class="saas-card-head"><h2>Log Audit Aktivitas</h2></div>
+          <div class="saas-table-wrap"><table class="saas-table"><thead><tr><th>Waktu</th><th>Aktor</th><th>Aksi</th><th>Target</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js?v=20261216-saas-v1"></script>
+  <script src="saas-ui.js?v=20261216-saas-v1"></script>
+  <script src="admin.js?v=20261216-saas-v1"></script>
+</body>
+</html>

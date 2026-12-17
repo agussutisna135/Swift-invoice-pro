@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Status Pembayaran — Swift Invoice Pro</title>
+  <meta name="description" content="Periksa status verifikasi pembayaran langganan PayPal Swift Invoice Pro Anda.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261213-sku-premium-v4">
+  <link rel="stylesheet" href="saas.css?v=20261216-saas-v2">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brandmark">S</span><span>Swift Invoice <b>Pro</b><small>INVOICE PLATFORM</small></span></a>
+  </header>
+
+  <main class="saas-page">
+    <section class="saas-status-box">
+      <div class="saas-status-icon" id="statusIcon">…</div>
+      <h1 id="statusTitle" style="margin:0 0 8px;font-size:24px;color:#172554">Memeriksa Status Pembayaran</h1>
+      <p id="statusDesc" style="margin:0;font-size:14px;color:#475569;line-height:1.55">Mohon tunggu sebentar sementara server memverifikasi konfirmasi dari PayPal.</p>
+      <div class="saas-meta-list" id="statusMeta" style="display:none"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+        <button type="button" class="saas-btn saas-btn-outline" id="recheckBtn" style="display:none">Periksa Status Lagi</button>
+        <a href="dashboard.html" class="saas-btn saas-btn-navy">Buka Dashboard</a>
+        <a href="index.html" class="saas-btn saas-btn-primary">Kembali ke Generator</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="saas-footer">
+    <strong>Swift Invoice Pro</strong>
+    <nav>
+      <a href="index.html">Generator</a><a href="features.html">Features</a><a href="pricing.html">Pricing</a>
+      <a href="guides.html">Guides</a><a href="dashboard.html">Dashboard</a><a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+    </nav>
+    <span>© <span id="year"></span> Swift Invoice Pro</span>
+  </footer>
+
+  <script src="config.js?v=20261216-saas-v2"></script>
+  <script src="saas-ui.js?v=20261216-saas-v2"></script>
+  <script>
+    (() => {
+      const icon = document.getElementById('statusIcon');
+      const title = document.getElementById('statusTitle');
+      const desc = document.getElementById('statusDesc');
+      const meta = document.getElementById('statusMeta');
+      const recheckBtn = document.getElementById('recheckBtn');
+
+      const params = new URLSearchParams(window.location.search);
+      const outcome = params.get('subscription') || '';
+      const reference = (params.get('reference') || '').trim();
+
+      function renderMeta(items) {
+        meta.innerHTML = '';
+        if (!items.length) { meta.style.display = 'none'; return; }
+        items.forEach(([k, v]) => {
+          const row = document.createElement('div');
+          row.className = 'saas-meta-row';
+          const s = document.createElement('span'); s.textContent = k;
+          const st = document.createElement('strong'); st.textContent = String(v);
+          row.append(s, st);
+          meta.appendChild(row);
+        });
+        meta.style.display = 'block';
+      }
+
+      async function checkStatus() {
+        const qs = reference ? `?reference=${encodeURIComponent(reference)}` : '';
+        try {
+          const r = await window.SwiftAPI.request(`/api/status${qs}`);
+          const rows = [];
+          if (r.reference || reference) rows.push(['Referensi', r.reference || reference]);
+          if (r.plan) rows.push(['Paket', r.plan === 'yearly' ? 'Pro Yearly' : 'Pro Monthly']);
+          rows.push(['Status', r.status || 'UNKNOWN']);
+          if (r.expiresAt) rows.push(['Aktif Hingga', window.SwiftUI.formatDate(r.expiresAt)]);
+          if (r.billedAmount) rows.push(['Nominal Tagihan', `${r.billedCurrency || ''} ${r.billedAmount}`.trim()]);
+          renderMeta(rows);
+
+          if (r.active) {
+            icon.className = 'saas-status-icon ok';
+            icon.textContent = '✓';
+            title.textContent = 'Langganan Pro Aktif!';
+            desc.textContent = 'Pembayaran Anda telah diverifikasi oleh server. Seluruh 20 template Premium, mode bebas iklan, dan kapasitas cloud 1.000 invoice kini aktif.';
+            recheckBtn.style.display = 'none';
+            await window.SwiftAuth?.refresh?.();
+            return true;
+          }
+
+          if (outcome === 'cancelled' || r.status === 'CANCELLED' || r.status === 'FAILED') {
+            icon.className = 'saas-status-icon err';
+            icon.textContent = '!';
+            title.textContent = 'Pembayaran Dibatalkan';
+            desc.textContent = 'Transaksi PayPal tidak diselesaikan. Tidak ada akses Premium yang diaktifkan. Anda dapat mencoba lagi kapan saja dari halaman Pricing.';
+            recheckBtn.style.display = 'inline-flex';
+            return true;
+          }
+
+          icon.className = 'saas-status-icon warn';
+          icon.textContent = '◷';
+          title.textContent = 'Menunggu Konfirmasi PayPal';
+          desc.textContent = 'Pembayaran Anda sedang menunggu verifikasi webhook resmi dari PayPal. Biasanya membutuhkan beberapa detik hingga satu menit.';
+          recheckBtn.style.display = 'inline-flex';
+          return false;
+        } catch (err) {
+          icon.className = 'saas-status-icon warn';
+          icon.textContent = '?';
+          title.textContent = 'Status Belum Ditemukan';
+          desc.textContent = err.message || 'Tidak ada referensi transaksi atau sesi akun aktif yang ditemukan.';
+          if (reference) recheckBtn.style.display = 'inline-flex';
+          return true;
+        }
+      }
+
+      recheckBtn.addEventListener('click', async () => {
+        recheckBtn.disabled = true;
+        await checkStatus();
+        recheckBtn.disabled = false;
+      });
+
+      window.addEventListener('DOMContentLoaded', async () => {
+        await window.SwiftAuth?.ready?.();
+        if (reference) {
+          try { localStorage.setItem('swiftInvoiceProSubscriptionRef', reference); } catch {}
+        }
+        const done = await checkStatus();
+        if (!done && outcome === 'success' && reference) {
+          for (let i = 0; i < 6; i++) {
+            await new Promise((res) => setTimeout(res, 2500));
+            const finished = await checkStatus();
+            if (finished) break;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

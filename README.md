@@ -1,36 +1,33 @@
-# Swift Invoice Pro — Invoice Generator
+# Swift Invoice Pro
 
-A browser-based invoice generator for freelancers, independent professionals and small businesses. The static editor runs on GitHub Pages; recurring Premium subscriptions are handled separately by a Cloudflare Worker and D1 database.
+Platform SaaS pembuat invoice profesional berskala internasional untuk freelancer, agensi, dan bisnis kecil.
 
-## Current capabilities
-- 25 invoice layouts: 5 free and 20 Premium.
-- 11 interface languages: English, Indonesian, Spanish, French, German, Portuguese, Arabic, Japanese, Simplified Chinese, Traditional Chinese and Russian.
-- 28 currency display/format options. Currency selection formats invoice values; it does not perform foreign-exchange conversion or collect invoice payments.
-- Invoice, tax invoice, proforma invoice, receipt and estimate/quote document types.
-- Business logo, signature, line items, SKU, quantity, unit, rate, tax, discounts, notes and payment details.
-- Local draft saving, invoice history (up to 100), JSON backup export/import and browser print-to-PDF.
-- Responsive interface and informational pages.
+## Fitur Utama
+- **5 jenis dokumen:** Invoice, Tax Invoice, Proforma Invoice, Receipt (Kuitansi), dan Estimate / Quotation.
+- **25 template invoice:** 5 template Gratis asli (`style.css` / `premium-design.css` tetap terjaga) + 20 template Premium dengan tata letak unik (`premium-layout-refinement.css`).
+- **Global:** 11 bahasa antarmuka (termasuk RTL Arab) dan 28 format mata uang.
+- **Penomoran otomatis berurutan:** `INV-0001`, `INV-0002`, dengan prefix kustom di profil akun.
+- **Logo & tanda tangan digital:** kompresi & validasi gambar logo otomatis (PNG/JPG/WebP/GIF, maks. 2 MB), plus kanvas tanda tangan.
+- **Perhitungan otomatis:** subtotal, diskon persen/nominal, pajak/PPN, dan total akhir.
+- **Ekspor PDF A4 1:1 & cetak** tanpa watermark.
+- **Akun & cloud sync:** registrasi email, login/logout, lupa/reset password (via SMTP), dashboard pribadi (`dashboard.html`), status invoice (`Draft`/`Sent`/`Paid`/`Overdue`), dan ekspor CSV.
+- **Sistem Premium & PayPal:** paket Free (`Rp0`), Pro Monthly (`Rp49.000/bulan`), Pro Yearly (`Rp399.000/tahun`) dengan dukungan PayPal Sandbox & Live, verifikasi tanda tangan webhook resmi, pencegahan langganan ganda, dan halaman status pembayaran (`payment-status.html`).
+- **Google AdSense resmi:** hanya tampil untuk pengguna Gratis, dilengkapi banner persetujuan cookie dan `/ads.txt` dinamis.
+- **Admin Panel (`admin.html`):** dilindungi RBAC dengan klaim admin pertama sekali pakai untuk mengelola pengguna (suspend/aktifkan), transaksi & sinkron PayPal, paket, visibilitas 20 template Premium, AdSense, pengumuman, pesan kontak, log audit, dan backup JSON.
+- **SEO & Pemasaran:** `features.html`, `pricing.html`, `guides.html`, `about.html`, `contact.html`, `privacy.html`, `terms.html`, Open Graph, Twitter Card, Schema.org JSON-LD, plus `/sitemap.xml` dan `/robots.txt` dinamis.
 
-## Premium pricing (launch pricing)
-- Monthly: IDR 49,000, recurring monthly.
-- Yearly: IDR 399,000, recurring every 12 months.
-- Subscription prices are currently configured in IDR; this package prepares PayPal Sandbox recurring checkout. The selected invoice currency is independent of the subscription currency.
-- The yearly plan is approximately 32.1% less than 12 monthly payments at the listed monthly price.
+## Menjalankan Secara Lokal (Node.js 22+)
+```bash
+cp .env.example .env
+npm install
+npm start
+```
+Buka `http://localhost:3000`. Database SQLite dibuat otomatis di `./data/swift-invoice.db` (gunakan Node.js 22+ karena memakai `node:sqlite`).
 
-## Data and service boundaries
-- Invoice details, logos, drafts and history stay in the visitor's browser storage. There are no user accounts, cloud invoice storage, cross-device sync or team workspaces in this release.
-- The D1 database stores subscription reference, customer email, plan, amount, PayPal plan/subscription IDs, status and billing-period dates. PayPal hosts the approval and payment flow; Cloudflare Worker verifies signed webhooks before Premium access is granted.
-- Premium template access is a client-side feature gate backed by a server-side subscription status check. The template HTML/CSS and image previews are shipped to the browser, so this is not DRM or a secure way to protect confidential design assets.
-- The 28 currency choices format invoice amounts only. They do not fetch exchange rates, calculate tax compliance, or validate local tax rules.
+## Pengaturan Admin Pertama
+1. Buka `/admin.html`.
+2. Jika belum ada admin, isi formulir **Klaim Akun Admin Pertama** (password min. 10 karakter; email default mengacu pada `ADMIN_EMAIL` di `.env`).
+3. Setelah diklaim, formulir setup otomatis terkunci permanen.
 
-## Publish on GitHub Pages
-1. Upload website files to the repository root; `index.html` must be at the root.
-2. Open **Settings → Pages** and choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. Set `window.SWIFT_INVOICE_API` in `config.js` to the deployed Worker URL.
-4. Configure a real support email in `contact.html` before launch.
-
-## Configure PayPal Sandbox and Cloudflare
-See `DEPLOYMENT.md` and `PAYPAL-SANDBOX-SETUP.md`. Never put PayPal Client Secret or webhook IDs in public GitHub files. This package is Sandbox-first; Live mode requires a verified PayPal Business account and successful end-to-end testing.
-
-## Not yet an enterprise SaaS
-This release is suitable for personal and small-business invoice creation. Company accounts, roles, team approvals, cloud storage, multi-user collaboration, automated invoice delivery, payment collection for invoices, audit logs and a globally localized subscription checkout require additional backend work. Do not market those capabilities as available until implemented and tested.
+## Panduan Konfigurasi & Deploy
+Lihat `DEPLOYMENT.md` untuk konfigurasi PayPal Sandbox/Live, Google AdSense, SMTP, VPS/Docker/Cloud Run, maupun opsi Cloudflare Workers + D1 (`worker.js` + `schema.sql`).

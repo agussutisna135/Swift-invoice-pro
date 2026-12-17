@@ -1,39 +1,59 @@
-# Swift Invoice Pro — deployment and PayPal Sandbox setup
+# Swift Invoice Pro — Panduan Deployment & Konfigurasi
 
-## Website files
-Upload the website files in this package to the root of the GitHub repository. Keep `index.html` at the root. Replace matching files only.
+## 1. Opsi Hosting Utama: Node.js / Express + SQLite (VPS / Cloud Run / AI Studio)
+Menyediakan seluruh fitur SaaS (akun, invoice cloud, dashboard, admin panel, PayPal, kontak, SEO dinamis).
 
-## Premium pricing
-- Free: 5 templates.
-- Premium: 20 additional templates.
-- Monthly: IDR 49,000, billed monthly.
-- Yearly: IDR 399,000, billed every 12 months.
-- Invoice currency selection only formats invoices; it does not change the subscription charge.
+1. Pastikan menggunakan **Node.js 22.5+** (untuk modul bawaan `node:sqlite`).
+2. Salin `.env.example` menjadi `.env` dan isi variabel yang diperlukan (jangan pernah commit `.env` ke Git).
+3. Jalankan:
+   ```bash
+   npm install --omit=dev
+   npm start
+   ```
+4. **Penyimpanan permanen:** arahkan `DATA_DIR` ke disk/volume permanen (mis. `/var/data/swift-invoice` di VPS atau Persistent Volume) agar `swift-invoice.db` tidak terhapus saat container restart. Pada container Cloud Run tanpa volume persisten, gunakan disk persisten atau VPS.
+5. Pastikan `config.js` berisi `window.SWIFT_INVOICE_API = "";` (same-origin).
+6. Buka `/admin.html` untuk mengklaim akun admin pertama (password min. 10 karakter).
 
-## Cloudflare D1
-1. Create a D1 database named `swift-invoice-premium`.
-2. Execute the SQL in `schema.sql`. For an existing Xendit D1 database, back it up first and run `migrate-xendit-to-paypal.sql` once. Do not run the fresh-install schema over an existing table.
-3. Deploy `worker.js` as a Cloudflare Worker.
-4. Bind D1 using binding name `DB`.
-5. Set `FRONTEND_URL` to the exact HTTPS GitHub Pages origin.
-6. Configure the Sandbox variables in `wrangler.toml`: `PAYPAL_API_BASE`, `PAYPAL_MONTHLY_PLAN_ID`, and `PAYPAL_YEARLY_PLAN_ID`.
-7. Add secrets using `wrangler secret put PAYPAL_CLIENT_ID` and `wrangler secret put PAYPAL_CLIENT_SECRET`. Never put credentials in GitHub Pages files.
-8. Create the Sandbox webhook in PayPal Developer Dashboard pointing to `https://YOUR-WORKER-URL/api/webhook`, subscribe to subscription activation/cancellation/suspension/expiration and payment sale completed/denied events, then set `PAYPAL_WEBHOOK_ID` as a Worker secret.
-9. Set `window.SWIFT_INVOICE_API` in `config.js` to the deployed Worker URL.
+## 2. Konfigurasi PayPal (Sandbox & Live)
+1. Masuk ke [PayPal Developer Dashboard](https://developer.paypal.com/).
+2. Buat Product **Swift Invoice Pro Premium** dan 2 recurring Plan (bulanan & tahunan) di **Sandbox** terlebih dahulu.
+   - **Catatan mata uang:** PayPal menagih dalam mata uang yang didukung oleh Plan ID (misalnya `USD` atau `SGD`), bukan `IDR` secara langsung untuk mayoritas akun PayPal. Harga referensi pada antarmuka tetap ditampilkan sebagai `Rp49.000/bulan` dan `Rp399.000/tahun`, sementara nominal & mata uang tagihan aktual dari PayPal disimpan di kolom `billed_amount` / `billed_currency` dan ditampilkan di Dashboard & Admin.
+3. Isi variabel environment:
+   - `PAYPAL_MODE=sandbox` (`live` untuk produksi)
+   - `PAYPAL_API_BASE=https://api-m.sandbox.paypal.com` (`https://api-m.paypal.com` untuk produksi)
+   - `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`
+   - `PAYPAL_MONTHLY_PLAN_ID`, `PAYPAL_YEARLY_PLAN_ID`
+4. Buat Webhook di PayPal Developer Dashboard menuju `https://DOMAIN-ANDA/api/webhook` dengan event:
+   - `BILLING.SUBSCRIPTION.ACTIVATED`
+   - `BILLING.SUBSCRIPTION.CANCELLED`
+   - `BILLING.SUBSCRIPTION.SUSPENDED`
+   - `BILLING.SUBSCRIPTION.EXPIRED`
+   - `BILLING.SUBSCRIPTION.PAYMENT.FAILED`
+   - `PAYMENT.SALE.COMPLETED`
+   - `PAYMENT.CAPTURE.COMPLETED`
+   - `PAYMENT.SALE.DENIED`
+   - `PAYMENT.SALE.REFUNDED`
+   - `PAYMENT.SALE.REVERSED`
+5. Salin **Webhook ID** ke `PAYPAL_WEBHOOK_ID`.
+6. Lakukan uji coba penuh dengan akun Sandbox Buyer & Business sebelum beralih ke `live`.
 
-## PayPal Sandbox plans
-Create a Product and two recurring Plans in the PayPal Developer Dashboard (Sandbox):
-- Monthly plan: IDR 49,000, billing frequency MONTH, interval count 1.
-- Yearly plan: IDR 399,000, billing frequency YEAR, interval count 1.
-Copy their Plan IDs into the Worker variables. The Worker creates a subscription using the matching Plan ID and redirects the customer to PayPal approval.
+## 3. Google AdSense
+1. Setelah situs disetujui oleh Google AdSense, buka `/admin.html` → tab **Iklan** (atau isi `ADSENSE_CLIENT_ID`, `ADSENSE_SLOT_TOP`, `ADSENSE_SLOT_BOTTOM` di `.env`).
+2. Masukkan Publisher ID (`ca-pub-XXXXXXXXXXXXXXXX`) dan Slot ID numerik.
+3. Endpoint `/ads.txt` otomatis mengeluarkan baris `google.com, pub-..., DIRECT, f08c47fec0942fa0`.
+4. Iklan hanya dimuat untuk pengguna Gratis setelah menyetujui banner cookie (bila opsi persetujuan aktif). Pengguna Premium otomatis bebas iklan.
 
-## Required test checklist
-Use PayPal Sandbox buyer and business accounts. Test successful approval and first payment, webhook signature verification, monthly/yearly billing schedule, renewal payment, failed/denied payment, cancellation, duplicate webhook delivery, invalid webhook signature, checkout cancellation, and browser status polling. Also test all 25 templates, all 11 languages, currency formatting, tax/discount calculations, logo upload, signature, history, JSON backup and print-to-PDF on mobile and desktop.
+## 4. Email Reset Password (SMTP)
+Isi `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, dan `SMTP_FROM` di `.env`. Tanpa SMTP, permintaan lupa password tetap mencatat token terenkripsi dengan aman tanpa mengirim email dan menampilkan pesan status yang jelas.
 
-## Important launch limitations
-- This is a Sandbox integration package, not a live payment launch. No real payment can be collected until Live credentials, Live plan IDs, Live webhook ID, account eligibility and end-to-end tests are completed.
-- PayPal subscription approval and recurring billing depend on account/country eligibility and the account's access to the relevant PayPal features.
-- The package does not create PayPal products/plans automatically; they must be created in the PayPal dashboard first.
-- The D1 schema in this package is a fresh-install schema. Existing Xendit D1 databases need a backup and explicit migration.
-- The website does not have user accounts, cloud invoice storage, team workspaces or a secure customer self-service cancellation portal.
-- Browser-side Premium gating is not tamper-proof; do not describe it as DRM.
+## 5. Opsi Alternatif: Frontend Statis + Cloudflare Workers & D1
+Jika hanya ingin menjalankan generator statis di GitHub Pages dengan pembayaran PayPal di Cloudflare:
+1. Buat database D1 dan jalankan `schema.sql`.
+2. Deploy `worker.js` melalui `wrangler.toml` (binding `DB`), set `FRONTEND_URL`, `PAYPAL_MODE`, `PAYPAL_MONTHLY_PLAN_ID`, `PAYPAL_YEARLY_PLAN_ID`.
+3. Set secret via `wrangler secret put PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`.
+4. Isi `window.SWIFT_INVOICE_API` di `config.js` dengan URL Worker Anda.
+
+## 6. Variabel Environment & Keamanan
+- Jangan menyimpan kredensial atau `.env` di repositori publik.
+- Server memblokir akses HTTP ke `/server.js`, `/db.js`, `/worker.js`, `/data/`, `*.db`, `*.sql`, `*.zip`, dan dotfile.
+- Password di-hash dengan `scrypt` + salt acak; sesi disimpan sebagai hash SHA-256 dalam cookie `HttpOnly`.

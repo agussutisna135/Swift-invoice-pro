@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /payment-status.html
 
-# Sitemap URL will be added after the exact GitHub Pages URL is confirmed.
+Sitemap: /sitemap.xml

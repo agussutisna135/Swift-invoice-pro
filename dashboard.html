@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Dashboard — Swift Invoice Pro</title>
+  <meta name="description" content="Kelola invoice cloud, profil bisnis, penomoran otomatis, dan status langganan Swift Invoice Pro Anda.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261213-sku-premium-v4">
+  <link rel="stylesheet" href="saas.css?v=20261216-saas-v2">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brandmark">S</span><span>Swift Invoice <b>Pro</b><small>INVOICE PLATFORM</small></span></a>
+  </header>
+
+  <main class="saas-page">
+    <section class="saas-gate" id="dashGate" style="display:none">
+      <span class="saas-kicker">Dashboard Pribadi</span>
+      <h1>Masuk untuk mengakses invoice cloud</h1>
+      <p>Simpan invoice secara privat di server, sinkronkan lintas perangkat, lacak status pembayaran, dan ekspor laporan CSV kapan saja.</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button type="button" class="saas-btn saas-btn-primary saas-btn-full" id="dashLoginBtn">Masuk ke Akun</button>
+        <button type="button" class="saas-btn saas-btn-outline saas-btn-full" id="dashRegisterBtn">Daftar Gratis (10 invoice cloud)</button>
+      </div>
+      <div style="margin-top:16px;text-align:center">
+        <a class="saas-link-btn" href="index.html">← Lanjut buat invoice tanpa akun</a>
+      </div>
+    </section>
+
+    <section id="dashApp" style="display:none">
+      <div class="saas-page-head">
+        <div>
+          <span class="saas-kicker">Workspace Saya</span>
+          <h1 id="dashHeading">Dashboard Invoice</h1>
+          <p id="dashSub">Kelola seluruh dokumen tersimpan, status pembayaran, dan pengaturan akun Anda.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="index.html" class="saas-btn saas-btn-primary">+ Buat Invoice Baru</a>
+          <a href="pricing.html" class="saas-btn saas-btn-outline" id="dashUpgradeBtn">Upgrade ke Pro</a>
+        </div>
+      </div>
+
+      <div class="saas-kpi-grid" id="dashKpis">
+        <div class="saas-kpi">
+          <div class="saas-kpi-label">Total Invoice Cloud</div>
+          <div class="saas-kpi-value" id="kpiTotal">0</div>
+          <div class="saas-kpi-sub" id="kpiQuota">0 / 10 terpakai</div>
+        </div>
+        <div class="saas-kpi">
+          <div class="saas-kpi-label">Lunas (Paid)</div>
+          <div class="saas-kpi-value" id="kpiPaid">0</div>
+          <div class="saas-kpi-sub">Dokumen selesai dibayar</div>
+        </div>
+        <div class="saas-kpi">
+          <div class="saas-kpi-label">Menunggu / Jatuh Tempo</div>
+          <div class="saas-kpi-value" id="kpiPending">0</div>
+          <div class="saas-kpi-sub">Status Sent atau Overdue</div>
+        </div>
+        <div class="saas-kpi">
+          <div class="saas-kpi-label">Paket Aktif</div>
+          <div class="saas-kpi-value" id="kpiPlan">Free</div>
+          <div class="saas-kpi-sub" id="kpiPlanSub">5 template Gratis</div>
+        </div>
+      </div>
+
+      <nav class="saas-subnav" aria-label="Bagian dashboard">
+        <button type="button" class="active" data-dash-tab="invoices">Invoice Saya</button>
+        <button type="button" data-dash-tab="profile">Profil &amp; Bisnis</button>
+        <button type="button" data-dash-tab="billing">Langganan &amp; Transaksi</button>
+      </nav>
+
+      <div data-dash-panel="invoices">
+        <div class="saas-card">
+          <div class="saas-toolbar">
+            <input type="search" id="invSearch" placeholder="Cari nomor invoice atau klien..." aria-label="Cari invoice">
+            <select id="invStatusFilter" aria-label="Filter status">
+              <option value="">Semua status</option>
+              <option value="draft">Draft</option>
+              <option value="sent">Sent</option>
+              <option value="paid">Paid</option>
+              <option value="overdue">Overdue</option>
+            </select>
+            <span class="saas-spacer"></span>
+            <button type="button" class="saas-btn saas-btn-outline saas-btn-sm" id="exportCsvBtn">↓ Ekspor CSV</button>
+            <button type="button" class="saas-btn saas-btn-ghost saas-btn-sm" id="refreshInvBtn">Muat Ulang</button>
+          </div>
+          <div class="saas-table-wrap">
+            <table class="saas-table">
+              <thead>
+                <tr>
+                  <th>Nomor</th>
+                  <th>Klien</th>
+                  <th>Tanggal</th>
+                  <th>Jatuh Tempo</th>
+                  <th class="num">Total</th>
+                  <th>Status</th>
+                  <th style="text-align:right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="invBody"></tbody>
+            </table>
+          </div>
+          <div class="saas-empty" id="invEmpty" style="display:none">
+            Belum ada invoice cloud yang cocok. <a href="index.html">Buat invoice pertama Anda</a>.
+          </div>
+        </div>
+      </div>
+
+      <div data-dash-panel="profile" style="display:none">
+        <div class="saas-card">
+          <div class="saas-card-head">
+            <h2>Profil &amp; Identitas Bisnis Default</h2>
+          </div>
+          <form id="profileForm">
+            <div class="saas-form-grid">
+              <div class="saas-field">
+                <label for="profDisplayName">Nama Tampilan</label>
+                <input id="profDisplayName" type="text" required maxlength="120">
+              </div>
+              <div class="saas-field">
+                <label for="profBusinessName">Nama Bisnis / Perusahaan</label>
+                <input id="profBusinessName" type="text" maxlength="160">
+              </div>
+              <div class="saas-field">
+                <label for="profBusinessEmail">Email Bisnis</label>
+                <input id="profBusinessEmail" type="email" maxlength="254">
+              </div>
+              <div class="saas-field">
+                <label for="profBusinessPhone">Telepon / Website</label>
+                <input id="profBusinessPhone" type="text" maxlength="120">
+              </div>
+              <div class="saas-field span-2">
+                <label for="profBusinessAddress">Alamat Bisnis</label>
+                <textarea id="profBusinessAddress" rows="3" maxlength="400"></textarea>
+              </div>
+              <div class="saas-field">
+                <label for="profCurrency">Mata Uang Default (3 huruf)</label>
+                <input id="profCurrency" type="text" maxlength="3" placeholder="IDR / USD">
+              </div>
+              <div class="saas-field">
+                <label for="profTax">Pajak Default (%)</label>
+                <input id="profTax" type="number" min="0" max="100" step="any">
+              </div>
+              <div class="saas-field">
+                <label for="profPrefix">Prefix Nomor Invoice</label>
+                <input id="profPrefix" type="text" maxlength="20" placeholder="INV-">
+              </div>
+              <div class="saas-field">
+                <label for="profNextNo">Nomor Urut Berikutnya</label>
+                <input id="profNextNo" type="number" min="1" max="9999999">
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <button type="submit" class="saas-btn saas-btn-primary">Simpan Profil</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="saas-card">
+          <div class="saas-card-head">
+            <h2>Ubah Password</h2>
+          </div>
+          <form id="passwordForm" style="max-width:440px">
+            <div class="saas-field">
+              <label for="curPass">Password Saat Ini</label>
+              <input id="curPass" type="password" required maxlength="128" autocomplete="current-password">
+            </div>
+            <div class="saas-field">
+              <label for="newPass">Password Baru (min. 8 karakter)</label>
+              <input id="newPass" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+            </div>
+            <button type="submit" class="saas-btn saas-btn-navy">Perbarui Password</button>
+          </form>
+        </div>
+      </div>
+
+      <div data-dash-panel="billing" style="display:none">
+        <div class="saas-card">
+          <div class="saas-card-head">
+            <h2>Status Langganan</h2>
+            <a href="pricing.html" class="saas-btn saas-btn-primary saas-btn-sm">Lihat Paket</a>
+          </div>
+          <div class="saas-meta-list" id="billingMeta" style="margin:0"></div>
+        </div>
+
+        <div class="saas-card">
+          <div class="saas-card-head">
+            <h2>Riwayat Transaksi PayPal</h2>
+          </div>
+          <div class="saas-table-wrap">
+            <table class="saas-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Referensi</th>
+                  <th>Paket</th>
+                  <th>Event</th>
+                  <th class="num">Nominal</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="txBody"></tbody>
+            </table>
+          </div>
+          <div class="saas-empty" id="txEmpty" style="display:none">Belum ada transaksi PayPal tercatat.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="saas-footer">
+    <strong>Swift Invoice Pro</strong>
+    <nav>
+      <a href="index.html">Generator</a><a href="features.html">Features</a><a href="pricing.html">Pricing</a>
+      <a href="guides.html">Guides</a><a href="dashboard.html">Dashboard</a><a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+    </nav>
+    <span>© <span id="year"></span> Swift Invoice Pro</span>
+  </footer>
+
+  <script src="config.js?v=20261216-saas-v2"></script>
+  <script src="saas-ui.js?v=20261216-saas-v2"></script>
+  <script src="dashboard.js?v=20261216-saas-v2"></script>
+</body>
+</html>

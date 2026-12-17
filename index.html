@@ -12,8 +12,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css?v=20261213-sku-premium-v4">
 <link rel="stylesheet" href="premium-design.css?v=20261213-sku-premium-v4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swift Invoice Pro">
+<meta property="og:title" content="Swift Invoice Pro — Free Global Invoice Generator">
+<meta property="og:description" content="Create polished business invoices, quotations, tax invoices and receipts. 25 layouts, 11 languages, 28 currencies, optional cloud sync and A4 PDF export.">
+<meta property="og:url" content="">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Swift Invoice Pro — Free Global Invoice Generator">
+<meta name="twitter:description" content="25 templates, 11 languages, 28 currencies, cloud sync and watermark-free PDF export.">
 <link rel="stylesheet" href="premium-layout-refinement.css?v=20261216-premium-v6">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Swift Invoice Pro","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="saas.css?v=20261216-saas-v2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Swift Invoice Pro","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"IDR"},{"@type":"Offer","name":"Pro Monthly","price":"49000","priceCurrency":"IDR"},{"@type":"Offer","name":"Pro Yearly","price":"399000","priceCurrency":"IDR"}]}</script>
 </head>
 <body>
 <header class="topbar">
@@ -38,6 +47,7 @@
     <aside class="panel settings">
       <div class="section-head"><h2 data-i18n="setup">Invoice setup</h2><span class="saved" id="saveState">● Auto-saved</span></div>
       <div class="document-tools">
+        <div class="saas-sync-note" id="cloudSyncNote"><span>Mode lokal (browser)</span><button type="button" id="cloudSyncLoginBtn">Masuk untuk cloud</button></div>
         <button class="btn primary full" id="newInvoiceBtn" type="button">＋ New invoice</button>
         <button class="btn outline full" id="saveInvoiceBtn" type="button">Save to invoice history</button>
         <label for="historySelect">Saved invoices</label>
@@ -66,16 +76,16 @@
           <article class="plan-card plan-premium">
             <div class="plan-badge premium-badge" data-i18n="premiumBadge">✦ PREMIUM</div>
             <h4 data-i18n="premiumPlanTitle">Premium plan</h4>
-            <ul><li data-i18n="premiumFeature1">20 additional professional templates</li><li data-i18n="premiumFeature2">25 invoice designs in total</li><li data-i18n="premiumFeature3">Secure recurring payments with Xendit</li></ul>
+            <ul><li data-i18n="premiumFeature1">20 additional professional templates</li><li data-i18n="premiumFeature2">25 invoice designs in total</li><li data-i18n="premiumFeature3">Secure recurring payments with PayPal &amp; ad-free</li></ul>
             <div class="premium-plan-prices">
-              <div class="premium-plan-option"><strong data-i18n="premiumMonthly">Monthly</strong><b data-i18n="premiumMonthlyPrice">Rp49,000</b><small data-i18n="premiumMonthlyNote">Billed monthly in IDR.</small><button type="button" class="premium-buy" data-plan="monthly" data-i18n="premiumSubscribeMonthly">Subscribe monthly</button></div>
-              <div class="premium-plan-option"><strong data-i18n="premiumYearly">Yearly</strong><b data-i18n="premiumYearlyPrice">Rp399,000</b><small data-i18n="premiumYearlyNote">Billed yearly in IDR.</small><button type="button" class="premium-buy" data-plan="yearly" data-i18n="premiumSubscribeYearly">Subscribe yearly</button></div>
+              <div class="premium-plan-option"><strong data-i18n="premiumMonthly">Monthly</strong><b data-i18n="premiumMonthlyPrice">Rp49,000</b><small data-i18n="premiumMonthlyNote">Reference price Rp49,000/mo.</small><button type="button" class="premium-buy" data-plan="monthly" data-i18n="premiumSubscribeMonthly">Subscribe monthly</button></div>
+              <div class="premium-plan-option"><strong data-i18n="premiumYearly">Yearly</strong><b data-i18n="premiumYearlyPrice">Rp399,000</b><small data-i18n="premiumYearlyNote">Reference price Rp399,000/yr.</small><button type="button" class="premium-buy" data-plan="yearly" data-i18n="premiumSubscribeYearly">Subscribe yearly</button></div>
             </div>
           </article>
         </div>
         <label for="premiumEmail" data-i18n="premiumEmailLabel">Billing email</label>
-        <input id="premiumEmail" type="email" inputmode="email" autocomplete="email" maxlength="50" placeholder="you@example.com" data-i18n-placeholder="premiumEmailPlaceholder" aria-describedby="premiumNote">
-        <p class="premium-note" id="premiumNote" data-i18n="premiumNote">Payments are processed securely through Xendit in IDR. Invoice currency is separate.</p>
+        <input id="premiumEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="you@example.com" data-i18n-placeholder="premiumEmailPlaceholder" aria-describedby="premiumNote">
+        <p class="premium-note" id="premiumNote" data-i18n="premiumNote">Payments are processed and verified securely through PayPal. PayPal bills in the currency set on the Plan ID; invoice currency is separate.</p>
         <p id="premiumStatus" role="status" aria-live="polite"></p>
       </section>
       <label id="templateSelection" data-i18n="template">Design template</label>
@@ -84,7 +94,7 @@
       <label data-i18n="currency">Currency</label>
       <select id="currency"><option value="USD">USD — US Dollar ($)</option><option value="EUR">EUR — Euro (€)</option><option value="GBP">GBP — Pound (£)</option><option value="CAD">CAD — Canadian Dollar (CA$)</option><option value="AUD">AUD — Australian Dollar (A$)</option><option value="JPY">JPY — Japanese Yen (¥)</option><option value="INR">INR — Indian Rupee (₹)</option><option value="IDR">IDR — Indonesian Rupiah (Rp)</option><option value="SGD">SGD — Singapore Dollar (S$)</option><option value="AED">AED — UAE Dirham</option><option value="CHF">CHF — Swiss Franc</option><option value="CNY">CNY — Chinese Yuan</option><option value="HKD">HKD — Hong Kong Dollar</option><option value="NZD">NZD — New Zealand Dollar</option><option value="KRW">KRW — South Korean Won</option><option value="THB">THB — Thai Baht</option><option value="MYR">MYR — Malaysian Ringgit</option><option value="PHP">PHP — Philippine Peso</option><option value="VND">VND — Vietnamese Dong</option><option value="SAR">SAR — Saudi Riyal</option><option value="ZAR">ZAR — South African Rand</option><option value="MXN">MXN — Mexican Peso</option><option value="BRL">BRL — Brazilian Real</option><option value="TRY">TRY — Turkish Lira</option><option value="SEK">SEK — Swedish Krona</option><option value="NOK">NOK — Norwegian Krone</option><option value="DKK">DKK — Danish Krone</option><option value="PLN">PLN — Polish Złoty</option></select>
       <label data-i18n="accent">Accent color</label><input type="color" id="accent" value="#2563eb" class="color-input">
-      <label data-i18n="logo">Business logo</label><input type="file" id="logoFile" accept="image/*">
+      <label data-i18n="logo">Business logo</label><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/gif">
       <button class="btn outline full" id="clearLogo" data-i18n="removeLogo">Remove logo</button>
       <div class="hint" data-i18n="localHint">Your profile and draft are saved only on this device. Export a backup before clearing browser data.</div>
     </aside>
@@ -146,12 +156,13 @@
   <section class="seo-content">
     <h2 data-i18n="whyTitle">A simple invoice tool for every business</h2>
     <p data-i18n="whyText">Create invoices, estimates, proforma invoices and receipts for freelance work, consulting, retail, construction, healthcare, agencies and creative services. Choose a layout, add your business details and print a clean PDF.</p>
-    <div class="feature-grid"><div><b>🌍 <span data-i18n="global">Global-ready</span></b><p data-i18n="globalText">10 interface languages and 10 currency options.</p></div><div><b>🔐 <span data-i18n="private">Private by design</span></b><p data-i18n="privateText">Your invoice information is stored locally in your browser.</p></div><div><b>📄 <span data-i18n="pdf">PDF without watermark</span></b><p data-i18n="pdfText">Use your browser's print dialog to save as PDF.</p></div></div>
+    <div class="feature-grid"><div><b>🌍 <span data-i18n="global">Global-ready</span></b><p data-i18n="globalText">11 interface languages and 28 currency options.</p></div><div><b>🔐 <span data-i18n="private">Private by design</span></b><p data-i18n="privateText">Use locally in your browser or sign in for private cloud sync.</p></div><div><b>📄 <span data-i18n="pdf">PDF without watermark</span></b><p data-i18n="pdfText">Use your browser's print dialog to save as PDF.</p></div></div>
   </section>
-  <footer><div class="footer-brand">Swift Invoice Pro</div><nav><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav><small>© <span id="year"></span> Swift Invoice Pro. Free online invoice generator.</small></footer>
+  <footer><div class="footer-brand">Swift Invoice Pro</div><nav><a href="features.html">Features</a><a href="pricing.html">Pricing</a><a href="guides.html">Guides</a><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav><small>© <span id="year"></span> Swift Invoice Pro. Online invoice platform.</small></footer>
 </main>
-<script src="app.js?v=20261216-premium-v6"></script>
-<script src="config.js"></script>
-<script src="premium.js?v=20261213-sku-premium-v4"></script>
+<script src="config.js?v=20261216-saas-v2"></script>
+<script src="saas-ui.js?v=20261216-saas-v2"></script>
+<script src="app.js?v=20261216-saas-v2"></script>
+<script src="premium.js?v=20261216-saas-v2"></script>
 </body></html>
 
