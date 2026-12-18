@@ -25,9 +25,9 @@ npm start
 Buka `http://localhost:3000`. Database SQLite dibuat otomatis di `./data/swift-invoice.db` (gunakan Node.js 22+ karena memakai `node:sqlite`).
 
 ## Pengaturan Admin Pertama
-1. Buka `/admin.html`.
-2. Jika belum ada admin, isi formulir **Klaim Akun Admin Pertama** (password min. 10 karakter; email default mengacu pada `ADMIN_EMAIL` di `.env`).
-3. Setelah diklaim, formulir setup otomatis terkunci permanen.
+1. Salin `.env.example` menjadi `.env`, lalu atur `ADMIN_EMAIL` ke alamat email administrator yang benar. Jangan biarkan kosong.
+2. Jalankan aplikasi dan buka `/admin.html`.
+3. Jika belum ada admin, isi formulir **Klaim Akun Admin Pertama** (password min. 10 karakter; email harus sama persis dengan `ADMIN_EMAIL`). Klaim pertama ditutup setelah akun admin berhasil dibuat.
 
 ## Panduan Konfigurasi & Deploy
 Lihat `DEPLOYMENT.md` untuk konfigurasi PayPal Sandbox/Live, Google AdSense, SMTP, VPS/Docker/Cloud Run, maupun opsi Cloudflare Workers + D1 (`worker.js` + `schema.sql`).

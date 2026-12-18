@@ -55,7 +55,7 @@ const PAYPAL_LOCALES = {
   'zh-tw': 'zh-TW',
   ru: 'ru-RU',
 };
-const DEFAULT_ADMIN_HINT = String(process.env.ADMIN_EMAIL || 'AgusSutisna135@gmail.com').trim().toLowerCase();
+const DEFAULT_ADMIN_HINT = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
@@ -1173,7 +1173,12 @@ app.post('/api/admin/setup', authLimiter, (req, res) => {
     return res.status(400).json({ error: 'Password admin minimal 10 karakter.' });
   }
   const requiredEnvEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  if (requiredEnvEmail && email !== requiredEnvEmail) {
+  if (!requiredEnvEmail || !EMAIL_RE.test(requiredEnvEmail)) {
+    return res.status(503).json({
+      error: 'Setup admin dinonaktifkan. Administrator server harus mengatur ADMIN_EMAIL terlebih dahulu.'
+    });
+  }
+  if (email !== requiredEnvEmail) {
     return res.status(403).json({ error: 'Email admin harus sesuai dengan ADMIN_EMAIL di konfigurasi server.' });
   }
 

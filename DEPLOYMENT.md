@@ -4,7 +4,7 @@
 Menyediakan seluruh fitur SaaS (akun, invoice cloud, dashboard, admin panel, PayPal, kontak, SEO dinamis).
 
 1. Pastikan menggunakan **Node.js 22.5+** (untuk modul bawaan `node:sqlite`).
-2. Salin `.env.example` menjadi `.env` dan isi variabel yang diperlukan (jangan pernah commit `.env` ke Git).
+2. Salin `.env.example` menjadi `.env` dan isi variabel yang diperlukan, terutama `ADMIN_EMAIL` dengan email administrator yang benar (wajib sebelum klaim admin pertama). Jangan pernah commit `.env` ke Git.
 3. Jalankan:
    ```bash
    npm install --omit=dev
@@ -12,7 +12,7 @@ Menyediakan seluruh fitur SaaS (akun, invoice cloud, dashboard, admin panel, Pay
    ```
 4. **Penyimpanan permanen:** arahkan `DATA_DIR` ke disk/volume permanen (mis. `/var/data/swift-invoice` di VPS atau Persistent Volume) agar `swift-invoice.db` tidak terhapus saat container restart. Pada container Cloud Run tanpa volume persisten, gunakan disk persisten atau VPS.
 5. Pastikan `config.js` berisi `window.SWIFT_INVOICE_API = "";` (same-origin).
-6. Buka `/admin.html` untuk mengklaim akun admin pertama (password min. 10 karakter).
+6. Buka `/admin.html` untuk mengklaim akun admin pertama (password min. 10 karakter dan email wajib sama dengan `ADMIN_EMAIL`). Jika `ADMIN_EMAIL` belum dikonfigurasi, endpoint klaim admin akan menolak permintaan.
 
 ## 2. Konfigurasi PayPal (Sandbox & Live)
 1. Masuk ke [PayPal Developer Dashboard](https://developer.paypal.com/).
@@ -47,11 +47,13 @@ Menyediakan seluruh fitur SaaS (akun, invoice cloud, dashboard, admin panel, Pay
 Isi `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, dan `SMTP_FROM` di `.env`. Tanpa SMTP, permintaan lupa password tetap mencatat token terenkripsi dengan aman tanpa mengirim email dan menampilkan pesan status yang jelas.
 
 ## 5. Opsi Alternatif: Frontend Statis + Cloudflare Workers & D1
-Jika hanya ingin menjalankan generator statis di GitHub Pages dengan pembayaran PayPal di Cloudflare:
+**Batasan penting:** `worker.js` pada repositori ini hanya menyediakan health check, checkout PayPal, webhook, dan pemeriksaan status pembayaran. Worker ini **belum** menyediakan API registrasi/login, reset password, penyimpanan invoice cloud, dashboard akun, atau Admin Panel. Karena itu, mengarahkan seluruh `config.js` ke Worker saja tidak menghasilkan versi SaaS lengkap; fitur-fitur tersebut memerlukan backend Node.js/Express pada opsi utama atau implementasi API tambahan.
+
+Jika hanya ingin menjalankan generator statis dan endpoint pembayaran PayPal:
 1. Buat database D1 dan jalankan `schema.sql`.
 2. Deploy `worker.js` melalui `wrangler.toml` (binding `DB`), set `FRONTEND_URL`, `PAYPAL_MODE`, `PAYPAL_MONTHLY_PLAN_ID`, `PAYPAL_YEARLY_PLAN_ID`.
 3. Set secret via `wrangler secret put PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`.
-4. Isi `window.SWIFT_INVOICE_API` di `config.js` dengan URL Worker Anda.
+4. Isi `window.SWIFT_INVOICE_API` di `config.js` dengan URL Worker Anda hanya jika halaman yang digunakan memang hanya memanggil endpoint pembayaran Worker.
 
 ## 6. Variabel Environment & Keamanan
 - Jangan menyimpan kredensial atau `.env` di repositori publik.
