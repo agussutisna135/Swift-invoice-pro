@@ -200,8 +200,8 @@ db.exec(`
 export const DEFAULT_PLANS = {
   free: {
     name: 'Free',
-    priceIdr: 0,
-    priceLabel: 'Rp0',
+    priceUsd: 0,
+    priceLabel: '$0.00',
     intervalLabel: 'Selamanya',
     cloudLimit: 10,
     active: true,
@@ -209,8 +209,8 @@ export const DEFAULT_PLANS = {
   },
   monthly: {
     name: 'Pro Monthly',
-    priceIdr: 49000,
-    priceLabel: 'Rp49.000',
+    priceUsd: 2.66,
+    priceLabel: '$2.66',
     intervalLabel: '/bulan',
     intervalCount: 1,
     cloudLimit: 1000,
@@ -219,8 +219,8 @@ export const DEFAULT_PLANS = {
   },
   yearly: {
     name: 'Pro Yearly',
-    priceIdr: 399000,
-    priceLabel: 'Rp399.000',
+    priceUsd: 21.67,
+    priceLabel: '$21.67',
     intervalLabel: '/tahun',
     intervalCount: 12,
     cloudLimit: 1000,

@@ -915,14 +915,23 @@ app.post('/api/subscribe', subscribeLimiter, async (req, res) => {
     });
   }
 
+  // PayPal Plan IDs must be configured with USD pricing; never silently charge another currency.
+  const paypalPlan = await paypalRequest(pp, `/v1/billing/plans/${encodeURIComponent(paypalPlanId)}`);
+  const fixedPrices = (paypalPlan.billing_cycles || []).flatMap((cycle) =>
+    cycle.pricing_scheme?.fixed_price ? [cycle.pricing_scheme.fixed_price] : []
+  );
+  if (!fixedPrices.length || fixedPrices.some((price) => String(price.currency_code || '').toUpperCase() !== 'USD')) {
+    return res.status(503).json({ error: 'Plan PayPal belum menggunakan USD. Buat/atur ulang Plan ID bulanan dan tahunan dengan mata uang USD.' });
+  }
+
   const reference = `SIP-${crypto.randomUUID()}`;
-  const amount = Number(planCfg.priceIdr || (planKey === 'yearly' ? 399000 : 49000));
+  const amount = Number(planCfg.priceUsd ?? (planKey === 'yearly' ? 21.67 : 2.66));
   const now = nowIso();
   const origin = getAppOrigin(req);
 
   db.prepare(`
     INSERT INTO subscriptions (reference_id, user_id, customer_email, plan, amount, currency, paypal_plan_id, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, 'IDR', ?, 'PENDING', ?, ?)
+    VALUES (?, ?, ?, ?, ?, 'USD', ?, 'PENDING', ?, ?)
   `).run(reference, req.authUser?.id || null, email, planKey, amount, paypalPlanId, now, now);
 
   try {
@@ -1367,7 +1376,7 @@ app.put('/api/admin/settings/plans', requireAdmin, (req, res) => {
     next[key] = {
       ...def,
       name: String(src.name || def.name).trim().slice(0, 60),
-      priceIdr: key === 'free' ? 0 : Math.max(0, Math.floor(Number(src.priceIdr ?? def.priceIdr) || 0)),
+      priceUsd: key === 'free' ? 0 : Math.max(0, Number(src.priceUsd ?? def.priceUsd) || 0),
       priceLabel: String(src.priceLabel || def.priceLabel).trim().slice(0, 40),
       cloudLimit: Math.min(100000, Math.max(1, Math.floor(Number(src.cloudLimit ?? def.cloudLimit) || def.cloudLimit))),
       description: String(src.description || def.description).trim().slice(0, 240),

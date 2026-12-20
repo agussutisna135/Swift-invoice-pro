@@ -231,13 +231,13 @@
         card.innerHTML = `
           <h3 style="margin:0 0 12px;font-size:15px;color:#172554">${window.SwiftUI.esc(key.toUpperCase())}</h3>
           <div class="saas-field"><label>Nama Paket</label><input data-plan="${key}" data-k="name" maxlength="60"></div>
-          <div class="saas-field"><label>Harga Tampilan (IDR)</label><input type="number" data-plan="${key}" data-k="priceIdr" min="0"></div>
+          <div class="saas-field"><label>Harga (USD)</label><input type="number" data-plan="${key}" data-k="priceUsd" min="0"></div>
           <div class="saas-field"><label>Label Harga</label><input data-plan="${key}" data-k="priceLabel" maxlength="40"></div>
           <div class="saas-field"><label>Batas Invoice Cloud</label><input type="number" data-plan="${key}" data-k="cloudLimit" min="1"></div>
           <div class="saas-field"><label>Deskripsi</label><textarea rows="2" data-plan="${key}" data-k="description" maxlength="240"></textarea></div>
           ${key !== 'free' ? `<label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" data-plan="${key}" data-k="active" style="width:auto"> Paket aktif</label>` : ''}`;
         card.querySelector('[data-k="name"]').value = p.name || '';
-        card.querySelector('[data-k="priceIdr"]').value = p.priceIdr ?? 0;
+        card.querySelector('[data-k="priceUsd"]').value = p.priceUsd ?? 0;
         card.querySelector('[data-k="priceLabel"]').value = p.priceLabel || '';
         card.querySelector('[data-k="cloudLimit"]').value = p.cloudLimit ?? 10;
         card.querySelector('[data-k="description"]').value = p.description || '';
